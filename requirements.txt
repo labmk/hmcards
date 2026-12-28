@@ -1,0 +1,21 @@
+fastapi==0.141.1
+starlette==1.6.0
+uvicorn==0.53.0
+cryptography==44.0.3
+python-multipart==0.0.20
+httpx==0.28.1
+pillow==11.2.1
+rapidfuzz==4.0.1
+# RapidOCR's own requirements; the package itself is installed --no-deps (Dockerfile), it asks for the
+# OpenCV build with a window system
+onnxruntime==1.32.0
+numpy==2.4.6
+opencv-python-headless==5.0.0.93
+pyclipper==1.4.0
+shapely==2.2.0
+omegaconf==2.4.0
+colorlog==6.12.0
+tqdm==4.70.1
+six==1.17.0
+PyYAML==6.0.3
+requests==2.34.2

@@ -1,0 +1,393 @@
+# One Pokémon of the TV series per block: `= owner:Species`, then `W`/`L` (won against / lost to) `owner:Species @ episode`,
+# and `F owner:Species, ...` for its friends. Names and episode titles are the German ones of PokéWiki, which every line was
+# read from. A line belongs here only when the article says plainly who won, against whom and in which episode.
+= Ash:Bisasam
+W Koga:Bluzuk @ Die Arena der Ninjas
+F Ash:Pikachu, Ash:Schiggy, Ash:Glurak
+= Maike:Bisaflor
+W Harley:Noktuska @ Hochmut kommt vor dem Fall
+= Ash:Glurak
+W Pyro:Magmar @ Panik im Vulkan
+W Richie:Glumanda @ Möge der Bessere gewinnen!
+W Tad:Quappo @ Willkommen im Dream Team!
+W Drake:Elektek @ In der Höhle des Drachen
+W Gary:Turtok @ In der Hitze des Gefechts
+L Drake:Dragoran @ In der Höhle des Drachen
+F Ash:Pikachu, Tracey:Sichlor, Ash:Bisasam, Ash:Schiggy
+= Ash:Schiggy
+W Misty:Starmie @ Romantisches Insel-Abenteuer
+L Pyro:Vulnona @ Der Rätselmeister
+F Ash:Pikachu, Ash:Bisasam
+= Maike:Schillok
+W Harley:Ariados @ Schiggy, der riesen Power-Zwerg!
+= Gary:Turtok
+W Ash:Lorblatt @ In der Hitze des Gefechts
+W Ash:Skaraborn @ In der Hitze des Gefechts
+L Ash:Glurak @ In der Hitze des Gefechts
+= Ash:Smettbo
+W :Pinsir @ Die Herausforderung
+= Jessie:Arbok
+L Ash:Pikachu @ Das Prinzessinnenfest
+L Jens:Gengar @ Geister in Teak City
+F James:Smogmog
+= Ash:Pikachu
+W Drake:Dragoran @ In der Höhle des Drachen
+W Norbert:Keifel @ Der Eis-Preis
+W Felizia:Nasgnet @ Der erste offizielle Kampf
+W Barry:Impoleon @ Trainer, Trainer!
+W Diaz:Serpiroyal @ Der Rivale darf nicht gewinnen!
+W Delion:Glurak @ Partner gegen Partner!
+L Falk:Tauboss @ Kampf um den Flügelorden
+F Ash:Glurak, Ash:Bisasam, Ash:Schiggy, Lucia:Plinfa, Richie:Pikachu
+= Gary:Nidoqueen
+W Ash:Tauros @ Alte Rivalen
+L Ash:Relaxo @ In der Hitze des Gefechts
+= Lilly:Vulpix
+L Gladio:Nachtara @ Das Kampffeld der Wahrheit und Liebe!
+= Harley:Knuddeluff
+L Maike:Mampfaxo @ Jetzt geht's los
+= Team Rocket:Mauzi
+W Rocko:Onix @ Kampf um Togepi
+L Mars:Shnurgarst @ Auf den letzten Drücker! (Staffel 12)
+= Giovanni:Snobilikat
+W Ash:Pikachu @ Meloetta und der Unterwassertempel!
+= Misty:Enton
+W Jessie:Schlurp @ Das Prinzessinnenfest
+W Ash:Kingler @ Gute Freunde – heiße Rivalen!
+= Gary:Arkani
+L Giovanni:Mewtu @ Der Kampf um den Erdorden
+= James:Sarzenia
+W Misty:Goldini @ Stachelsporen-Chaos
+W Sakura:Evoli @ Tea Time
+L :Hubelupf @ Das Pflanzen-Pokémon-Turnier
+= Rocko:Kleinstein
+W Ash:Tauboga @ Showdown in Marmoria City
+= Ash:Gengar
+W :Raichu @ Endstation Krönung!
+W :Libelldra @ Kampf um Platz acht!
+= Ash:Kingler
+L Misty:Enton @ Gute Freunde – heiße Rivalen!
+L :Arkani @ Feuer und Eis
+F Ash:Relaxo
+= James:Smogmog
+L Misty:Sterndu @ Stachelsporen-Chaos
+F Jessie:Arbok
+= Misty:Goldini
+L James:Sarzenia @ Stachelsporen-Chaos
+L :Baldorfish @ Pure Enton-Power!
+= Misty:Sterndu
+W James:Smogmog @ Stachelsporen-Chaos
+W Marina:Tentoxa @ Entons Verschwinden
+= Misty:Starmie
+W Joe:Ultrigaria @ Übung macht den Meister
+L Giselle:Georok @ Übung macht den Meister
+= Tracey:Sichlor
+F Ash:Glurak
+= Misty:Garados
+L Ash:Pikachu @ Wenn Regionen aufeinanderprallen!
+= Tracy:Evoli
+F Chloe:Evoli
+= Ash:Relaxo
+W Gary:Nidoqueen @ In der Hitze des Gefechts
+W :Groink @ Barrys großer Kampf!
+F Ash:Karnimani, Ash:Kingler
+= Ash:Dragoran
+W :Golgantes @ Raid-Kampf in den Ruinen!
+= Giovanni:Mewtu
+W Gary:Arkani @ Der Kampf um den Erdorden
+= Ash:Lorblatt
+W Kai:Webarak @ Die Arena von Azalea City!
+W Hartwig:Maschock @ Der Maschock-Trainer
+W Hartwig:Quappo @ Der Maschock-Trainer
+L Gary:Turtok @ In der Hitze des Gefechts
+F Ash:Pikachu
+= Ash:Karnimani
+L Misty:Quaputzi @ Gute Freunde – heiße Rivalen!
+F Ash:Relaxo
+= Ash:Noctuh
+W Jens:Alpollo @ Von Geist zu Geist
+W Jens:Gengar @ Von Geist zu Geist
+W Conway:Schlurplek @ Den Letzten beißt ein Kaumalat!
+= Harley:Ariados
+W Jessie:Woingenau @ Reingelegt!
+= Misty:Quaxo
+W Ash:Karnimani @ Gute Freunde – heiße Rivalen!
+W :Nockchan @ Auf Wiedersehen, Freunde!
+F Misty:Sterndu, Misty:Goldini, Misty:Enton
+= Sakura:Psiana
+W Misty:Corasonn @ Die blaue Tapferkeitsmedaille
+L Jessie:Arbok @ Tea Time
+= Gary:Nachtara
+W :Simsala @ Stromausfall im Kraftwerk
+= Rocko:Forstellka
+W :Kicklee @ Auf Wiedersehen, Freunde!
+= Ash:Skaraborn
+W Nando:Zirpeise @ Das Turnier ist eröffnet
+L Tobias:Darkrai @ Unbesiegbar gibt's nicht!!
+= Paul:Ursaring
+W Ash:Bamelin @ Ein strategisches Feuerwerk!
+W Barry:Kicklee @ Barrys großer Kampf!
+L Ash:Panflam @ Ein strategisches Feuerwerk!
+L Brandon:Regice @ Pyramid-aler Zorn!
+= Misty:Corasonn
+L Sakura:Psiana @ Die blaue Tapferkeitsmedaille
+= Ash:Donphan
+L Norbert:Jugong @ Der eiskalte Norbert
+= Ash:Gewaldro
+W Kamillo:Hariyama @ Strategie ist alles!
+W Wibke:Altaria @ Kampf um den sechsten Orden
+= Maike:Lohgock
+W Jeremy:Bisaflor @ Rock 'n' Roll
+= Maike:Papinella
+W Zoey:Charmian @ Nerven bewahren!
+W Jessie:Pudox @ Maike macht's möglich
+L Drew:Roselia @ Hopp oder top!
+= Ash:Schwalboss
+L Tobias:Latios @ Unbesiegbar gibt's nicht!!
+F Ash:Dragoran
+= Norman:Muntier
+W Ash:Qurtel @ Power zum Umfallen!
+= Paul:Ninjask
+L Ash:Panferno @ Ein Strategiekampf, der es in sich hat!
+= Paul:Stolloss
+L Ash:Panferno @ Ash gegen Paul!
+= Ash:Qurtel
+W Norman:Bummelz @ Power zum Umfallen!
+W Tyson:Tengulist @ Und der Gewinner ist?
+L Norman:Muntier @ Power zum Umfallen!
+L Tyson:Hariyama @ Und der Gewinner ist?
+= Harley:Noktuska
+L Maike:Bisasam @ Hochmut kommt vor dem Fall
+= Ash:Krebscorps
+W Flavia:Magcargo @ Das große Gähnen
+W Morrison:Girafarig @ Wettkampf der Strategien
+L Kamillo:Hariyama @ Strategie ist alles!
+= Ash:Firnontor
+W Morrison:Metang @ Die Attacken-Sonate
+W Kathie:Traunfugil @ Die Attacken-Sonate
+F Ash:Pescragon
+= Ash:Chelterrar
+L Paul:Kramshef @ Mit Eifer und Mut wird alles gut!
+F Ash:Zurrokex
+= Ash:Panferno
+W Paul:Ninjask @ Ein Strategiekampf, der es in sich hat!
+W Paul:Stolloss @ Ash gegen Paul!
+W Veit:Onix @ Außen hui, innen pfui!
+W Barry:Staraptor @ Trainer, Trainer!
+L Barry:Roserade @ Trainer, Trainer!
+= Lucia:Plinfa
+W :Pudox @ Lucias große Chance!?
+W :Kindwurm @ Lucias große Chance!?
+F Lucia:Togekiss, Ash:Pikachu
+= Barry:Impoleon
+W Ash:Kaumalat @ Schnapp dir das Kaumalat!
+L Ash:Pikachu @ Trainer, Trainer!
+L Paul:Elevoltek @ Barrys großer Kampf!
+= Ash:Staraptor
+W Silvana:Kikugi @ Die unschlagbaren Drei
+W Paul:Kramshef @ Hoch, höher, abgestürzt!
+W Nando:Roserade @ Das Turnier ist eröffnet
+L Nando:Armaldo @ Das Turnier ist eröffnet
+= Nando:Zirpeise
+L Ash:Skaraborn @ Das Turnier ist eröffnet
+= Nando:Roserade
+W Jessie:Vipitis @ Geplatzte Träume!
+L Ash:Staraptor @ Das Turnier ist eröffnet
+= Ash:Bamelin
+W Marinus:Morlord @ Power Crash(er)-Kurs
+W Marinus:Bojelin @ Power Crash(er)-Kurs
+W Lamina:Gengar @ Drei gegen drei!
+L Lamina:Drifzepeli @ Drei gegen drei!
+L Paul:Ursaring @ Ein strategisches Feuerwerk!
+= Paul:Kramshef
+W Ash:Chelcarain @ Mit Eifer und Mut wird alles gut!
+L Ash:Staraptor @ Hoch, höher, abgestürzt!
+= Mars:Shnurgarst
+W Team Rocket:Mauzi @ Auf den letzten Drücker! (Staffel 12)
+L Ash:Pikachu @ Der große Kampf um Raum und Zeit!
+= Jupiter:Skuntank
+L Cynthia:Knakrack @ Der große Kampf um Raum und Zeit!
+= Ash:Kaumalat
+W Conway:Zwirrfinst @ Den Letzten beißt ein Kaumalat!
+L Barry:Impoleon @ Schnapp dir das Kaumalat!
+L Tobias:Darkrai @ Unbesiegbar gibt's nicht!!
+= Cynthia:Knakrack
+W Lucian:Bronzong @ Der große Traum der Meisterin!
+W Paul:Snibunna @ Der große Traum der Meisterin!
+W Herbaro:Papinella @ In die Hände gespielt!
+= Ash:Lucario
+W :Porenta @ Hart im Nehmen!
+= Paul:Piondragi
+W Ash:Bamelin @ Ein Strategiekampf, der es in sich hat!
+W Ash:Staraptor @ Ein Strategiekampf, der es in sich hat!
+L Ash:Skorgro @ Ein Strategiekampf, der es in sich hat!
+= Rocko:Glibunkel
+W Saturn:Toxiquak @ Der große Kampf um Raum und Zeit!
+= Saturn:Toxiquak
+L Rocko:Glibunkel @ Der große Kampf um Raum und Zeit!
+= James:Venuflibis
+W Lucia:Mamutel @ Verkleidungstausch!
+= Paul:Snibunna
+L Cynthia:Knakrack @ Der große Traum der Meisterin!
+L Ash:Staraptor @ Mit Eifer und Mut wird alles gut!
+= Paul:Elevoltek
+W Ash:Panpyro @ Ein strategisches Feuerwerk!
+W Barry:Impoleon @ Barrys großer Kampf!
+W Ash:Skorgro @ Ein Gegner, der Respekt verdient!
+W Ash:Pikachu @ Ein Gegner, der Respekt verdient!
+L Brandon:Regirock @ Pyramid-aler Zorn!
+= Paul:Magbrant
+W Barry:Panzaeron @ Barrys großer Kampf!
+L Brandon:Regirock @ Pyramid-aler Zorn!
+= Lucia:Togekiss
+F Lucia:Plinfa
+= Maike:Glaziola
+W Harley:Noktuska @ Jetzt geht's los
+W Harley:Knuddeluff @ Jetzt geht's los
+= Ash:Skorgro
+W Paul:Piondragi @ Ein Strategiekampf, der es in sich hat!
+L Paul:Elevoltek @ Ein Gegner, der Respekt verdient!
+L Paul:Skorgro @ Panflam in Flammen!
+F Ash:Matrifol, Ash:Noctuh
+= Lucia:Mamutel
+L James:Venuflibis @ Verkleidungstausch!
+= Ash:Serpifeu
+W Diaz:Efoserp @ Zwei Rivalen im Pokémon-Kampfklub!
+L Diaz:Quabbel @ Zwei Rivalen im Pokémon-Kampfklub!
+= Diaz:Serpiroyal
+W Ash:Pikachu @ Im Schatten von Zekrom!
+L Ash:Pikachu @ Der Rivale darf nicht gewinnen!
+= Ash:Ferkokel
+W Maik:Grillmak @ Keine Wahl, aber dreifache Qual!
+W Carsten:Tentantel @ Die Geheimwaffe von Carsten!
+F Ash:Glurak
+= Bell:Flambirex
+W Carsten:Admurai @ Der Rivale darf nicht gewinnen!
+L Kamilla:Zebritz @ Kamilla, die elektrisierende Arenaleiterin!
+L Stefan:Karadonis @ Wer gewinnt die Explodon-Krone?
+= Ash:Ottaro
+W Benny:Vegimak @ Keine Wahl, aber dreifache Qual!
+W Diaz:Praktibalk @ Ein Kampf mit Erkenntnissen!
+L Diaz:Navitaub @ Zwei Rivalen im Pokémon-Kampfklub!
+= Carsten:Admurai
+W Benson:Mantax @ Auf nach Abidaya City!
+W Bell:Cavalanzas @ Der Rivale darf nicht gewinnen!
+L Bell:Flambirex @ Der Rivale darf nicht gewinnen!
+= Stefan:Kleoparda
+L Ash:Rabigator @ Gute Strategie ist Gold wert!
+= Benny:Vegimak
+W Bell:Picochilla @ Emolgas neuer Voltwechsel!
+L Ash:Ottaro @ Keine Wahl, aber dreifache Qual!
+F Benny:Castellith
+= Maik:Grillmak
+L Ash:Floink @ Keine Wahl, aber dreifache Qual!
+= Diaz:Navitaub
+W Ash:Ottaro @ Zwei Rivalen im Pokémon-Kampfklub!
+W Ash:Floink @ Zwei Rivalen im Pokémon-Kampfklub!
+L Ash:Pikachu @ Zwei Rivalen im Pokémon-Kampfklub!
+= Ash:Fasasnob
+W Géraldine:Swaroness @ Ein Luftkampf mit Überraschungen!
+W Géraldine:Fletiamo @ Ein Luftkampf mit Überraschungen!
+L Diaz:Quabbel @ Zwei Rivalen im Pokémon-Kampfklub!
+F Ash:Dragoran
+= Stefan:Zebritz
+W Bell:Picochilla @ Benny gegen Diaz, Ash gegen Georgina!!
+= Ash:Sedimantur
+W Turner:Stalobor @ Der Kampf gegen den König der Minen!
+= Lilia:Stalobor
+W Cynthia:Gastrodon @ Der feurige Weg zum Meistertitel!
+L Lysander:Maxax @ Ein Stalobor hat auch Gefühle...!
+L Georgina:Siberio @ Ein Stalobor hat auch Gefühle...!
+= Diaz:Meistagrif
+L Ash:Ottaro @ Ein Kampf mit Erkenntnissen!
+L Benny:Lithomith @ Benny gegen Diaz, Ash gegen Georgina!!
+= Ash:Mebrana
+W Kamilla:Zebritz @ Ein brillanter Kampf in der Rayono City-Arena!
+F Benny:Flunschlik
+= Stefan:Karadonis
+W Benny:Vegimak @ Die Spannung steigt beim Explodon-Turnier!
+W Bell:Flambirex @ Wer gewinnt die Explodon-Krone?
+= Ash:Matrifol
+W Artie:Rollum @ Ein gut gewürzter Arenakampf!
+F Ash:Skorgro, Ash:Noctuh
+= Ash:Rabigator
+W Lilia:Dragoran @ Dragoran macht, was es will!
+W Sandro:Siberio @ Vorsicht: Der Kampf wird rutschig!
+W Stefan:Kleoparda @ Gute Strategie ist Gold wert!
+= Benny:Castellith
+W Tramina:Zwottronin @ Kenner gegen Kenner!
+W Diaz:Strepoli @ Benny gegen Diaz, Ash gegen Georgina!!
+F Benny:Vegimak
+= Ash:Zurrokex
+W Sandro:Gelatroppo @ Vorsicht: Der Kampf wird rutschig!
+L Lilia:Milza @ Pikachu und das Piccolente-Trio!
+F Lilia:Milza, Ash:Chelterrar
+= Bell:Picochilla
+W Bell:Ferkokel @ Picochilla – ein niedlicher Putzteufel!
+L Benny:Vegimak @ Emolgas neuer Voltwechsel!
+L Stefan:Zebritz @ Benny gegen Diaz, Ash gegen Georgina!!
+= Bell:Cavalanzas
+L Carsten:Admurai @ Der Rivale darf nicht gewinnen!
+= James:Hutsassa
+L Ash:Fasasnob @ Neue Orte... bekannte Gesichter!
+= Jessie:Quabbel
+L Ash:Fasasnob @ Neue Orte... bekannte Gesichter!
+= Carsten:Tentantel
+W Benson:Apoquallyp @ Auf nach Abidaya City!
+L Benson:Mantax @ Auf nach Abidaya City!
+L Ash:Ferkokel @ Die Geheimwaffe von Carsten!
+= Lilia:Maxax
+W Ash:Zurrokex @ Pikachu und das Piccolente-Trio!
+L Georgina:Siberio @ Ein Stalobor hat auch Gefühle...!
+F Ash:Pikachu, Ash:Zurrokex
+= Georgina:Siberio
+W Lilia:Stalobor @ Ein Stalobor hat auch Gefühle...!
+= Benny:Flunschlik
+F Ash:Mebrana
+= Georgina:Caesurio
+W :Shardrago @ Die Suche nach dem Klub-Besten!
+L Bell:Flambirex @ Die Spannung steigt beim Explodon-Turnier!
+= Ash:Quajutsu
+W Lino:Onix @ Bezwinge die Wand!
+W Amaro:Chevrumm @ Es grünt so grün...
+F Ash:Pikachu, Ash:Fiaro
+= Ash:Fiaro
+W Viola:Gehweiher @ Ein stürmischer Nouvaria-Arenakampf!
+W :Fiaro @ Kämpfe am Himmel!
+F Ash:Quajutsu
+= Ash:Resladero
+W Sawyer:Sabbaione @ Ein neuer Rivale!
+F Ash:UHaFnir
+= Heureka:Dedenne
+F Ash:Viscogon
+= Ash:Viscogon
+F Heureka:Dedenne
+= Ash:UHaFnir
+F Ash:Resladero
+= Tracy:Primarene
+W Maho:Fruyal @ Beste Freunde, beste Gegner!
+= Ash:Bauz
+F Ash:Melmetal
+= Ash:Melmetal
+F Ash:Bauz
+= Maho:Fruyal
+L Tracy:Primarene @ Beste Freunde, beste Gegner!
+= Gladio:Amigento
+W Fabian:Grandiras @ Eine Familienangelegenheit!
+W Kiawe:Tortunator @ Wütende Kämpfe!
+W Ash:Melmetal @ Rivalen bis zum Schluss!
+L Ash:Pikachu @ Rivalen bis zum Schluss!
+= Kiawe:Tortunator
+L Gladio:Amigento @ Wütende Kämpfe!
+= Kiawe:Knogga
+L Mask Royale:Fuegro @ Feuer und Flamme!
+= Goh:Liberlo
+F :Kleptifux
+= Ash:Lauchzelot
+W Citro:Grebbit @ Die richtige Strategie katapultiert uns in die Zukunft!
+W Cynthia:Milotic @ Wagemut: Ein strategischer Teil des Kämpfens!
+= Ash:Pescragon
+W Lilia:Dragoran @ Kampf der Drachen-Pokémon!
+W Cynthia:Roserade @ Wagemut: Ein strategischer Teil des Kämpfens!
+L Lilia:Maxax @ Kampf der Drachen-Pokémon!
+F Ash:Firnontor

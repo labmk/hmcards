@@ -1,0 +1,93 @@
+/* HMCards' own layout on top of the vendored tokens.css and primitives.css (buttons, fields,
+   chips, busy). Colours come only from tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+body { padding: 0; }
+.help { padding-inline-start: var(--space-4); }
+.help li { margin: var(--space-1) 0; }
+.ico { display: block; flex: none; }
+main { max-width: 1080px; margin: 0 auto; padding: var(--space-4) max(var(--space-4), var(--safe-r)) var(--space-5) max(var(--space-4), var(--safe-l)); }
+h2.title { font-size: var(--text-lg); margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
+h2.group { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--text-muted); font-weight: 600; }
+h2 { font-size: var(--text-md); }
+.notice { padding: var(--space-3); border-left: 4px solid var(--accent); background: var(--bg-raised);
+  border-radius: var(--radius-sm); margin: 0 0 var(--space-4); }
+/* lists: the whole row is the link */
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { border-bottom: 1px solid var(--border); }
+.row-link { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; padding: var(--space-3) 0;
+  color: var(--text); text-decoration: none; }
+.row-link strong, .row-link .grow .meta { display: block; overflow-wrap: anywhere; }
+.meta, .hint { color: var(--text-muted); font-size: var(--text-sm); }
+.hint { margin: var(--space-1) 0 0; }
+.empty { color: var(--text-muted); }
+.error { color: var(--danger); font-weight: 600; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+.facts dt { color: var(--text-muted); }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; grid-column: 2; }
+/* whole sentences: the label above them, the full width for each */
+.facts.long { grid-template-columns: 1fr; }
+.facts.long dd { grid-column: 1; }
+.actions { display: flex; gap: var(--space-2); margin-top: var(--space-5); flex-wrap: wrap; align-items: center; }
+.actions form { margin: 0; }
+.inline { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; margin: 0; }
+.inline .field { margin: 0; }
+.grow { flex: 1; min-width: 12rem; }
+section + section { margin-top: var(--space-5); }
+.check { display: flex; gap: var(--space-2); align-items: center; min-height: var(--control-h);
+  padding: var(--space-1) 0; flex-wrap: wrap; }
+.help { overflow-wrap: anywhere; }
+/* cards: a picture has the printed card's proportions, 63 by 88 mm, also while it loads */
+.card-img { display: block; overflow: hidden; aspect-ratio: 63 / 88; object-fit: contain; border-radius: var(--radius-sm); }
+.card-img.none { background: var(--bg-hover); }
+.row-link .card-img { inline-size: 48px; flex: none; }
+.matches .card-img { inline-size: 88px; }
+.tiles { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4) var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.tiles a { display: block; color: var(--text); text-decoration: none; }
+.tiles .card-img { inline-size: 100%; margin-bottom: var(--space-1); }
+.tiles strong, .tiles .meta { display: block; overflow-wrap: anywhere; }
+.tile-worth { font-weight: 600; }
+.result { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: flex-start; }
+.result > .card-img { inline-size: 200px; max-inline-size: 100%; margin: 0 auto; }
+.result > .grow { min-width: 16rem; }
+.worth { font-size: var(--text-md); font-weight: 600; margin: 0; }
+.worth.old { color: var(--text-muted); }
+.about { margin: var(--space-3) 0; }
+.notice.error { border-left-color: var(--danger); }
+/* the scan page: two squares side by side, the upper half of a phone, never taller than half a window */
+.shoot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); max-inline-size: min(100%, 90svh); margin: 0 auto var(--space-5); }
+.shoot form { margin: 0; min-width: 0; text-align: center; }
+.shoot-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+  aspect-ratio: 1; border-radius: calc(2 * var(--radius)); font-size: var(--text-md); font-weight: 600; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); border: 1px solid transparent; box-shadow: var(--shadow-1); }
+.shoot-btn.library { background: var(--bg-raised); color: var(--text); border-color: var(--border-strong); }
+.shoot-btn svg { inline-size: 40%; block-size: auto; }
+.shoot-btn input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+.shoot-btn:active { transform: scale(.98); }
+.shoot-btn:focus-within { outline: 3px solid var(--text); outline-offset: 3px; }
+.shoot-btn[aria-busy="true"] { opacity: .75; pointer-events: none; }
+.shoot-btn[aria-busy="true"] svg { animation: reading 1.2s ease-in-out infinite alternate; }
+@keyframes reading { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .shoot-btn[aria-busy="true"] svg { animation: none; } }
+.shoot .btn { margin-top: var(--space-2); }
+.nothing { text-align: center; padding: 14vh var(--space-4) 0; }
+.nothing h2 { margin: 0 0 var(--space-2); }
+.nothing p { margin: 0 auto var(--space-4); color: var(--text-muted); max-width: 24rem; }
+/* While selecting, a tile is a button: the frame and the tick say that it is chosen. */
+.selecting .tiles a { position: relative; border-radius: var(--radius); -webkit-user-select: none; user-select: none; }
+.selecting .tiles a::after { content: ""; position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 13px;
+  border: 2px solid var(--bg-raised); background: var(--bg-raised); opacity: .8; box-shadow: var(--shadow-1); }
+.selecting .tiles .sel a { outline: 3px solid var(--accent-text); outline-offset: 4px; }
+.selecting .tiles .sel a::after { background: var(--accent-text); opacity: 1; }
+dialog.ask { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-raised); color: var(--text);
+  padding: var(--space-4); max-width: 26rem; width: calc(100% - 2 * var(--space-4)); }
+dialog.ask::backdrop { background: rgba(0, 0, 0, .45); }
+dialog.ask h2 { margin-top: 0; }
+dialog.ask > .btn { margin-top: var(--space-3); }
+/* A photo is on its way: the word stands over the page while the camera turns. */
+.busy-note { position: fixed; z-index: 30; left: 50%; translate: -50% 0; bottom: calc(90px + env(safe-area-inset-bottom)); margin: 0; padding: var(--space-3) var(--space-4);
+  border-radius: 22px; background: var(--bg-raised); border: 1px solid var(--border-strong); box-shadow: var(--shadow-2); font-weight: 600; }
+.corner[aria-busy="true"] { opacity: .6; pointer-events: none; }
+.corner[hidden] { display: none; }
+.facts dd:empty { display: none; }
+@media (max-width: 599px) { .tiles { grid-template-columns: 1fr 1fr; } }

@@ -1,0 +1,264 @@
+"""From a photo to up to three cards of the catalogue, and whether the first of them is certain.
+
+1. `pictures.search`: whose picture is in the photo. It needs no edges, so a cut-off, turned or slanted
+   card is found, and it gives the card's corners.
+2. The card is laid flat, by those corners or else by its edges (`photo.rectify`), and `reader.lines` reads it.
+3. `_candidates`: cards whose collector number, set size and name agree with the words, over every language.
+   Reprints share one picture, so there the number and the language decide.
+4. When the index knows no picture (it is still being built, or the source has none), `_look` compares the
+   best few with their pictures instead.
+5. The first match is `sure` only when picture, or number and name, point to it and nothing else comes near.
+
+A photo is refused only when all of this gives nothing.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+import threading
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor, wait
+from pathlib import Path
+
+from rapidfuzz import fuzz, process
+
+from . import catalogue, photo, pictures, reader, source
+
+LOOK = 14                 # candidates compared by picture
+LOOK_WIDE = 48            # when no number was read, a common name alone has this many cards and more
+LOOK_FOR = 3.0            # seconds given to fetching their pictures
+NUMBER = re.compile(r"(?<![\d/])([A-Z]{0,3}\d{1,3}[a-z]?)\s*/\s*([A-Z]{0,3})(\d{2,3})(?!\d)")
+PROMO = re.compile(r"\b(SWSH|SM|XY|BW|HGSS|DP|SVP?|MEP)\s?-?(\d{2,3})\b")
+LONE = re.compile(r"^\D{0,6}?(\d{3})\D{0,2}$")
+LANG_CODE = re.compile(r"\b(EN|DE|IT|FR|ES|PT)\b")
+# words every card of a language carries, as they read without accents
+SAYS = {
+    "en": ("weakness", "resistance", "retreat", "damage", "your", "opponent", "energy", "evolves", "discard"),
+    "de": ("schwache", "resistenz", "ruckzug", "schaden", "deine", "gegner", "energie", "entwickelt", "karte"),
+    "it": ("debolezza", "resistenza", "ritirata", "danni", "tuo", "avversario", "energia", "evolve", "carta"),
+    "fr": ("faiblesse", "retraite", "degats", "votre", "adversaire", "energie", "evolution", "carte", "illus"),
+    "es": ("debilidad", "resistencia", "retirada", "dano", "rival", "energia", "evoluciona", "carta", "ilus"),
+    "pt": ("fraqueza", "resistencia", "recuo", "dano", "oponente", "energia", "evolui", "carta", "baralho"),
+}
+STAGE = re.compile(r"^(basic|basis|base|basico|stage ?[12]|phase ?[12]|fase ?[12]|stufe ?[12]|niveau ?[12]|estagio ?[12]|trainer|"
+                   r"dresseur|entrenador|allenatore|treinador|item|supporter|vmax|vstar)\s*", re.I)
+POINTS = re.compile(r"\b(hp|kp|pv|ps)\s*\d{2,3}\b|\b\d{2,3}\s*(hp|kp|pv|ps)\b|\d{2,3}$|\d", re.I)
+
+_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="hmcards-pictures")
+_names_lock = threading.Lock()
+_names: dict = {"at": None, "list": []}
+
+
+def _all_names(conn: sqlite3.Connection) -> list[str]:
+    """Every distinct name as compared, held between scans and read again after a refresh."""
+    at = tuple(tuple(r) for r in conn.execute("SELECT lang, at FROM cat_state ORDER BY lang"))
+    with _names_lock:
+        if _names["at"] != at:
+            _names["list"] = [r[0] for r in conn.execute("SELECT DISTINCT norm FROM cat_card WHERE length(norm) > 1")]
+            _names["at"] = at
+        return _names["list"]
+
+
+def language(lines) -> str | None:
+    """The language the card is printed in, by its script, then by the words every card carries."""
+    text = " ".join(x.text for x in lines)
+    kana = sum(1 for ch in text if "぀" <= ch <= "ヿ")
+    if kana > 8:
+        return "ja"
+    words = unicodedata.normalize("NFD", text.lower())
+    words = "".join(ch for ch in words if not unicodedata.combining(ch))
+    score = {k: sum(words.count(w) for w in v) for k, v in SAYS.items()}
+    for x in lines:                       # recent cards print the language beside the set's sign
+        if x.y > 0.88 and (m := LANG_CODE.search(x.text)):
+            score[m[1].lower()] += 3
+    best = sorted(score, key=score.get, reverse=True)
+    return best[0] if score[best[0]] > score[best[1]] else None
+
+
+def _numbers(lines, anywhere: bool = False) -> tuple[list[tuple[str, int]], list[str]]:
+    """`(number, set size)` pairs, then numbers that stand alone: promos and old Japanese cards."""
+    pairs, lone = [], []
+    for x in lines:
+        if anywhere or x.y > 0.85 or x.y < 0.2:
+            for m in NUMBER.finditer(x.text.replace("|", "/")):
+                pairs.append((catalogue.number(m[1]), int(m[3])))
+        if anywhere or x.y > 0.85:
+            for m in PROMO.finditer(x.text):
+                lone += [catalogue.number(m[1] + m[2]), catalogue.number(m[2])]
+            if not anywhere and (m := LONE.match(x.text.strip())):
+                lone.append(catalogue.number(m[1]))
+    return pairs, lone
+
+
+def _titles(lines, anywhere: bool = False) -> list[str]:
+    """What may be the name: the lines of the card's head, without stage and hit points."""
+    out = []
+    for x in lines:
+        if anywhere or x.y < 0.2:
+            t = POINTS.sub(" ", STAGE.sub("", x.text)).strip(" .:-")
+            if len(catalogue.norm(t)) >= 2:
+                out.append(catalogue.norm(t))
+    head = [x for x in lines if x.y < 0.12]
+    if len(head) > 1 and not anywhere:
+        out.append(catalogue.norm(POINTS.sub(" ", "".join(STAGE.sub("", x.text) for x in sorted(head, key=lambda x: x.x)))))
+    return list(dict.fromkeys(t for t in out if t))
+
+
+def _candidates(conn: sqlite3.Connection, lines, seen: tuple = (), anywhere: bool = False) -> list[dict]:
+    """Cards the words agree with, and those of `seen` (ids found by picture) whatever the words say.
+    `anywhere`: the lines are of the whole photo, so where one stands says nothing."""
+    pairs, lone = _numbers(lines, anywhere)
+    titles, lang = _titles(lines, anywhere), language(lines)
+    near: dict[str, float] = {}
+    names = _all_names(conn)
+    for t in titles:
+        for name, score, _ in process.extract(t, names, scorer=fuzz.ratio, limit=12, score_cutoff=62):
+            near[name] = max(near.get(name, 0), score)
+        if len(t) > 5:                       # the name inside a line that has more on it
+            for name, score, _ in process.extract(t, [n for n in names if 4 < len(n) < len(t)], scorer=fuzz.partial_ratio,
+                                                  limit=12, score_cutoff=88):
+                near[name] = max(near.get(name, 0), score - 100 * 0.35 * (1 - len(name) / len(t)))
+    nums = list({n for n, _ in pairs} | set(lone))
+    rows = conn.execute(catalogue.ROW + "WHERE c.num IN (SELECT value FROM json_each(?)) OR c.norm IN (SELECT value FROM json_each(?)) "
+                        "OR c.id IN (SELECT value FROM json_each(?))",
+                        (json.dumps(nums), json.dumps(list(near)), json.dumps(list(seen)))).fetchall()
+    held: dict[str, dict] = {}
+    for r in rows:
+        name = near.get(r["norm"], 0)
+        if not name and titles:
+            name = max(fuzz.ratio(t, r["norm"]) for t in titles) * 0.8
+        exact = any(r["num"] == n and r["official"] == of for n, of in pairs)
+        alone = not exact and (r["num"] in lone or any(r["num"] == n for n, _ in pairs))
+        score = name * 0.5 + (45 if exact else 14 if alone else 0) + (4 if r["lang"] == lang else 0)
+        if (r["lang"] == "ja") != (lang == "ja") and lang:
+            score -= 25
+        old = held.get(r["id"])
+        if old is None or score > old["score"]:
+            held[r["id"]] = {"id": r["id"], "row": r["row"], "score": score, "name": name, "exact": exact, "alone": alone,
+                             "image": r["image"] or (old and old["image"]), "lang": lang}
+        elif not old["image"]:
+            old["image"] = r["image"]
+    best = sorted(held.values(), key=lambda c: -c["score"])
+    return [c for n, c in enumerate(best) if c["id"] in seen or (n < LOOK_WIDE and c["score"] >= 26)]
+
+
+def picture(src, folder: Path, image: str, large: bool = False) -> Path | None:
+    """The card's picture from the source, kept on disk; None when the source does not give it."""
+    path = folder / (re.sub(r"[^A-Za-z0-9]+", "_", image.removeprefix(source.ASSETS)) + (".high.webp" if large else ".low.webp"))
+    if path.is_file():
+        return path
+    try:
+        data = src.picture(image, large=large)
+    except source.Unavailable:
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(f".{threading.get_ident()}.tmp")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+    return path
+
+
+def _look(card, found: list[dict], src, folder: Path) -> None:
+    """Adds `alike`, the number of points where the photo and the candidate's picture agree."""
+    import cv2
+    import numpy as np
+    wide = LOOK if any(c["exact"] and c["name"] > 70 for c in found[:3]) else LOOK_WIDE
+    jobs = {_pool.submit(picture, src, folder, c["image"]): c for c in found[:wide] if c["image"]}
+    if not jobs:
+        return
+    orb = cv2.ORB_create(1200, fastThreshold=8)
+    grey = cv2.cvtColor(cv2.resize(card, (367, 512), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    kp, des = orb.detectAndCompute(grey, None)
+    if des is None:
+        return
+    matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
+    for job in wait(jobs, timeout=LOOK_FOR).done:
+        file = job.result()
+        pic = cv2.imdecode(np.frombuffer(file.read_bytes(), np.uint8), cv2.IMREAD_GRAYSCALE) if file else None
+        if pic is None:
+            continue
+        k2, d2 = orb.detectAndCompute(cv2.resize(pic, (367, 512), interpolation=cv2.INTER_CUBIC), None)
+        if d2 is None:
+            continue
+        good = 0
+        for pair in matcher.knnMatch(des, d2, k=2):
+            if len(pair) == 2 and pair[0].distance < 0.8 * pair[1].distance:
+                a, b = kp[pair[0].queryIdx].pt, k2[pair[0].trainIdx].pt
+                good += abs(a[0] - b[0]) < 14 and abs(a[1] - b[1]) < 14    # both are the flat card: same place
+        jobs[job]["alike"] = good
+
+
+def _words(lines) -> float:
+    """How much reads as text: used to tell upright from upside down."""
+    return sum(sum(ch.isalpha() for ch in x.text) for x in lines if len(x.text) > 2)
+
+
+def find(conn: sqlite3.Connection, src, folder: Path, data: bytes) -> tuple[list[dict], bool]:
+    """Up to three `{row, score}` and whether the first is certain. Raises photo.Unusable, ValueError, reader.Off."""
+    img = photo.decode(data)
+    hits = pictures.search(folder.with_name("index"), img)
+    if hits and hits[0].score >= pictures.GOOD:
+        return _seen(conn, img, hits)
+    return _read(conn, src, folder, img, hits)
+
+
+def _seen(conn: sqlite3.Connection, img, hits) -> tuple[list[dict], bool]:
+    """The picture is known. The words choose between cards that share it."""
+    top = hits[0].score
+    alike = {h.id: h.score for h in hits if h.score >= 0.15 * top}
+    lines = reader.lines(photo.flat(img, hits[0].corners))
+    found = _candidates(conn, lines, tuple(alike))
+    for c in found:
+        c["alike"] = alike.get(c["id"], 0)
+        c["total"] = c["score"] + 90 * c["alike"] / top
+    found.sort(key=lambda c: -c["total"])
+    first, rest = found[0], max((c["alike"] for c in found[1:]), default=0)
+    sure = first["alike"] >= pictures.GOOD and (first["alike"] >= 2 * rest or (
+        first["exact"] and first["alike"] >= 0.5 * top and not any(c["exact"] and c["alike"] >= 0.3 * top for c in found[1:])))
+    if any(c["exact"] and c["name"] > 80 for c in found[1:]) and not first["exact"]:
+        sure = False                              # the words name another card
+    return found[:3], sure
+
+
+def _read(conn: sqlite3.Connection, src, folder: Path, img, hits) -> tuple[list[dict], bool]:
+    """No picture stands out: the words first, of the card where its edges are found, else of the whole photo."""
+    refused, whole = None, False
+    try:
+        card = photo.rectify(img)
+        lines = reader.lines(card)
+        found = _candidates(conn, lines)
+        if not found or not any(c["exact"] and c["name"] > 70 for c in found[:3]):
+            turned = card[::-1, ::-1].copy()
+            again = reader.lines(turned)
+            other = _candidates(conn, again)
+            if (other[0]["score"] if other else 0, _words(again)) > (found[0]["score"] if found else 0, _words(lines)):
+                card, lines, found = turned, again, other
+    except photo.Unusable as e:
+        refused, card, lines, found = e, None, [], []
+    if not any(c["exact"] or c["name"] > 85 for c in found[:3]):
+        all_ = reader.lines(photo.smaller(img))
+        other = _candidates(conn, all_, anywhere=True)
+        if (other[0]["score"] if other else 0) > (found[0]["score"] if found else 0):
+            whole, lines, found = True, all_, other
+    if not found:
+        if refused:
+            raise refused
+        if photo.sharpness(card) < photo.SOFT:
+            raise photo.Unusable("blurred")
+        raise photo.Unusable("unreadable") if _words(lines) < 25 else NoMatch()
+    alike = {h.id: h.score for h in hits}
+    if card is not None and not whole:
+        _look(card, found, src, folder)
+    for c in found:
+        c["alike"] = max(c.get("alike", 0), alike.get(c["id"], 0))
+        c["total"] = c["score"] + min(c["alike"], 160) * 0.4
+    found.sort(key=lambda c: -c["total"])
+    top, second = found[0], found[1]["total"] if len(found) > 1 else 0
+    sure = not whole and top["total"] - second >= 10 and (
+        (top["exact"] and top["name"] >= 80) or (top["alike"] >= 40 and (top["exact"] or top["name"] >= 80)))
+    return found[:3], sure
+
+
+class NoMatch(Exception):
+    """A readable card that agrees with nothing in the catalogue."""

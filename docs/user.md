@@ -1,0 +1,106 @@
+# Using HMCards
+
+A **collection** is the cards one child owns. A **scan** is a photo of a card that the app has
+read and that is not in a collection yet. When a photo does not work, see
+[troubleshooting.md](troubleshooting.md).
+
+## Find your way
+
+The app has two sections. **Cards** is what a child owns. **Scans** is what was photographed in the
+last day. The app opens on the collection that was open last.
+
+## Scan a card
+
+1. Press the camera in the corner. Photograph the front of the card, or pick a photo you already
+   have. The photo is read at once.
+2. Pick your card from the matches. The names are as printed, with the English or German name
+   beside them.
+3. Confirm the language and the variant. Only then a value appears.
+
+An angle is fine, and it keeps reflections off the card. So is a card that is a little blurred,
+turned or partly outside the photo.
+
+Below the matches the page shows at once what the best match can do in the game, whom it fought
+and who its friends are. On a phone this stands with the match, and the other matches show hit
+points and attacks.
+
+## Choose the variant
+
+- **Holo**: the card shines in the picture.
+- **Reverse holo**: the card shines everywhere but the picture.
+- **First edition**: the card carries a small 1 beside the picture.
+
+## Search when no match is right
+
+If none of the matches is right, search by name or by the card number, for example `58/102`.
+
+The app knows a card by its picture. Only when that does not settle it, for example for a card
+whose picture is not in the card database, does it need the edges and the text. If it is not sure,
+it says so.
+
+## Read the result
+
+- **Value**: the Cardmarket trend price in euros, with its date. It is approximate and not a
+  selling price. Without a price the app says "No price available" and never guesses.
+- **Notes on the value**: when the price does not tell your language or variant apart, a note says
+  so. A price older than a day is marked outdated.
+- **Description**: a few sentences, the type, the size and the evolutions. A Trainer or Energy card
+  shows what such a card does instead.
+
+## See where a card was found
+
+The **place** is where the photo was taken, when the photo carries it or your phone or browser
+tells. It opens on a map and stays with the card when you add it to a collection. Without
+permission a scan has no place.
+
+## Read the game and the series
+
+- **In the card game**: attacks with damage and cost, hit points, ability, weakness, resistance,
+  retreat, rarity and who drew the card. What an attack does besides damage is printed on the card.
+- **In the TV series**: for a Pokémon known from it, whom it won against and lost to, with the
+  episode and the year it first aired in Japan, and its friends. A younger form shows the Pokémon
+  it grows into. Most species have no such story and show none.
+
+## How long a scan stays
+
+**Scans** lists the ones that are not in a collection yet first. A scan is private to you, is never
+saved by itself and disappears after a day. The photo is deleted as soon as it is read.
+
+## Add a card to a collection
+
+1. After a scan, a parent presses the name of the child the card goes to. A child adds it to their
+   own collection.
+2. The card is in the collection when the header counts it.
+
+The same card in the same language and variant is counted, not listed twice.
+
+## See who has a collection
+
+- The strip under the header holds the children's names. They come from HMC: every household
+  member who is a user of HMCards or has no sign-in of their own.
+- Someone who signs in stands there with their first card.
+- Someone who leaves the household stays in the strip while cards are in it.
+- Admins of HMCards, in effect the parents, see every child. A child who signs in sees their own
+  cards, no strip, and no one else's.
+
+## Order, filter and search a collection
+
+- The button beside **Select** puts the cards in order (newest, value, name, set and number) and
+  shows one type.
+- Search looks in the open collection, then in the other children's, then in every card the app
+  knows.
+- The header shows the number of cards and their approximate value; the full line stands below the
+  cards.
+
+## Change, move or remove cards
+
+- Open a card to change its language, variant or number of copies, to move it to another child
+  (parents), or to delete it.
+- **Select** marks several cards. The header says how many and what they are worth.
+- **Move** gives the marked cards to another child. **Remove** takes them out after a question.
+
+## On the phone
+
+HMobile and HMDroid open HMCards as a native app. The camera opens from the scan button. Collections
+can be read without a connection, with the last known value and its date. Recognising a card needs
+the server.
