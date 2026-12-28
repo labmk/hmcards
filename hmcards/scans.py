@@ -1,0 +1,177 @@
+"""A scan: one photo, up to three matches, one confirmed card. Temporary by design.
+
+It belongs to the person who took it, is never saved by itself and is gone after a day. The photo is
+read and dropped: no file of it stays. Only *add to a collection* writes something that lasts.
+
+States: `matches` (the first match is certain), `unsure` (matches, none certain), `none` (nothing found),
+`retake` (the photo cannot be used, `reason` says why), `confirmed`, `saved`.
+"""
+from __future__ import annotations
+
+import json
+import re
+import secrets
+import sqlite3
+import time
+from concurrent.futures import ThreadPoolExecutor, wait
+from pathlib import Path
+
+from . import catalogue, collection, errors, i18n, photo, reader, recognize, source, value
+from .db import tx
+
+STATES = ("matches", "unsure", "none", "retake", "confirmed", "saved")
+ACCEPTS = ("image/jpeg", "image/png", "image/webp")
+MAX_BYTES = 15 * 1024 * 1024
+KEEP = 24 * 3600
+PATIENCE = 3              # seconds a scan waits for the best match's facts
+VARIANTS = ("normal", "holo", "reverse", "first")
+
+
+def new(conn: sqlite3.Connection, src, data_dir: Path, sub: str, data: bytes, record=None, place: tuple | None = None) -> str:
+    """Read the photo and store what was found. `place`: where it was taken, `(lat, lon)`, when that is known. `record(uri)` runs inside the write (stage.attach)."""
+    if not catalogue.ready(conn):
+        raise errors.Conflict("the card list is still being fetched, try again in a minute", "scan.not_ready")
+    matches, reason = [], None
+    try:
+        found, sure = recognize.find(conn, src, data_dir / "pictures", data)
+        matches = [c["row"] for c in found]
+        state = "matches" if sure else "unsure"
+        spoken = found[0]["lang"]
+    except photo.Unusable as e:
+        state, reason, spoken = "retake", e.reason, None
+    except recognize.NoMatch:
+        state, spoken = "none", None
+    except ValueError:
+        raise errors.Invalid("not a picture this app can open", "scan.not_picture") from None
+    except reader.Off as e:
+        raise errors.Conflict(f"recognition is off: {e}", "scan.off") from None
+    id_ = secrets.token_hex(8)
+    with tx(conn):
+        conn.execute("INSERT INTO scan (id, sub, at, state, reason, matches, language, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     (id_, sub, int(time.time()), state, reason, json.dumps(matches), spoken, *(place or (None, None))))
+        if record:
+            record(collection.uri("scan", id_))
+    return id_
+
+
+def place(text) -> tuple[float, float] | None:
+    """`<lat>,<lon>` in decimal degrees, as the contract writes a place; None for none given."""
+    if not text:
+        return None
+    m = re.fullmatch(r"(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)", text, re.ASCII)
+    if m is None or abs(float(m[1])) > 90 or abs(float(m[2])) > 180:
+        raise errors.Invalid("place: <lat>,<lon> in decimal degrees", "scan.bad_place")
+    return float(m[1]), float(m[2])
+
+
+def one(conn: sqlite3.Connection, sub: str, id_: str) -> sqlite3.Row:
+    r = conn.execute("SELECT * FROM scan WHERE id = ? AND sub = ? AND at > ?", (id_, sub, int(time.time()) - KEEP)).fetchone()
+    if r is None:
+        raise errors.NotFound("no such scan")
+    return r
+
+
+def recent(conn: sqlite3.Connection, sub: str) -> list[sqlite3.Row]:
+    return conn.execute("SELECT * FROM scan WHERE sub = ? AND at > ? ORDER BY at DESC, rowid DESC LIMIT 50",
+                        (sub, int(time.time()) - KEEP)).fetchall()
+
+
+def look_up(conn: sqlite3.Connection, src, row: int, language: str) -> tuple[sqlite3.Row, bool, dict | None, dict | None]:
+    """Everything the result shows, asked from the source where the held copy is old: the card as printed in
+    `language` or the closest there is, whether it is that, its detail and its species."""
+    card = catalogue.one(conn, row)
+    if card is None:
+        raise errors.NotFound("no such card")
+    shown, exact = catalogue.closest(conn, card, language)
+    detail = english(conn, src, shown, fresh=True)
+    editions(conn, src, shown)
+    return shown, exact, detail, facts(conn, src, shown, detail)
+
+
+def english(conn: sqlite3.Connection, src, card, fresh: bool = False) -> dict | None:
+    """The card's detail, the English one where there is one: its prices are the same and its kinds are in
+    words describe.py knows."""
+    lang = "en" if "en" in catalogue.of(conn, card["id"]) else card["lang"]
+    got = catalogue.detail(conn, src, lang, card["id"], fresh)
+    return got or (catalogue.detail(conn, src, card["lang"], card["id"], fresh) if lang != card["lang"] else None)
+
+
+def editions(conn: sqlite3.Connection, src, card) -> None:
+    """The card in the interface's languages, for the names of its attacks."""
+    for lang in set(i18n.tables()) & set(catalogue.of(conn, card["id"])):
+        catalogue.detail(conn, src, lang, card["id"])
+
+
+def played(conn: sqlite3.Connection, card, lang: str) -> dict | None:
+    """The held detail whose attacks are named in `lang`, else in English, else as printed."""
+    for x in dict.fromkeys((lang, "en", card["lang"])):
+        got = catalogue.detail(conn, None, x, card["id"], fresh=False)
+        if got and (got.get("attacks") or got.get("abilities")):
+            return got
+    return None
+
+
+def facts(conn: sqlite3.Connection, src, card, detail: dict | None) -> dict | None:
+    if detail and detail["category"] != "pokemon":
+        return None
+    en = catalogue.of(conn, card["id"]).get("en")
+    return catalogue.species(conn, src, detail, en["name"] if en else None)
+
+
+def confirm(conn: sqlite3.Connection, src, sub: str, id_: str, row: int, language: str, variant: str) -> None:
+    """The person says which card it is. Only now does a value appear."""
+    scan = one(conn, sub, id_)
+    if scan["state"] == "saved":
+        raise errors.Conflict("this card is already in a collection", "scan.saved_already")
+    if language not in source.LANGUAGES or variant not in VARIANTS:
+        raise errors.Invalid("not a language or variant of this app", "scan.bad_choice")
+    look_up(conn, src, row, language)
+    conn.execute("UPDATE scan SET state = 'confirmed', row = ?, language = ?, variant = ?, reason = NULL WHERE id = ? AND state != 'saved'",
+                 (row, language, variant, id_))
+
+
+def collect(conn: sqlite3.Connection, src, sub: str, id_: str, child: int, count: int = 1, only: int | None = None) -> int:
+    """Add the confirmed card to a child's collection, once: the scan is `saved` in the same write."""
+    scan = one(conn, sub, id_)
+    if scan["state"] == "saved":
+        raise errors.Conflict("this card is already in a collection", "scan.saved_already")
+    if scan["state"] != "confirmed":
+        raise errors.Conflict("confirm the card first", "scan.confirm_first")
+    with tx(conn):
+        collection.child(conn, child, only)
+        card = collection.add(conn, child, scan["row"], scan["language"], scan["variant"], count,
+                              price(conn, scan["row"], scan["language"], scan["variant"]), (scan["lat"], scan["lon"]))
+        if not conn.execute("UPDATE scan SET state = 'saved', card = ? WHERE id = ? AND state = 'confirmed'", (card, id_)).rowcount:
+            raise errors.Conflict("this card is already in a collection", "scan.saved_already")
+    return card
+
+
+def price(conn: sqlite3.Connection, row: int, language: str, variant: str) -> dict | None:
+    """From the held copy only: a page never waits for the source."""
+    shown, _ = catalogue.closest(conn, catalogue.one(conn, row), language)
+    return value.of(english(conn, None, shown), language, variant)
+
+
+def drop(conn: sqlite3.Connection, sub: str, id_: str) -> None:
+    one(conn, sub, id_)
+    conn.execute("DELETE FROM scan WHERE id = ? AND sub = ?", (id_, sub))
+
+
+def sweep(conn: sqlite3.Connection) -> int:
+    return conn.execute("DELETE FROM scan WHERE at <= ?", (int(time.time()) - KEEP,)).rowcount
+
+
+_ahead = ThreadPoolExecutor(max_workers=1, thread_name_prefix="hmcards-ahead")
+
+
+def ahead(own, src, rows: list[int], language: str | None) -> None:
+    """Ask the matches' details: the best one's before the scan is answered, since its page shows them, but no
+    longer than PATIENCE; the others' while the person is looking, so Confirm answers at once."""
+    def run(row: int):
+        try:
+            with own() as conn:
+                look_up(conn, src, row, language or catalogue.one(conn, row)["lang"])
+        except Exception as e:      # a head start that failed costs a moment at Confirm, nothing else
+            print(f"[scan] ahead: {type(e).__name__}", flush=True)
+    jobs = [_ahead.submit(run, row) for row in rows]
+    wait(jobs[:1], timeout=PATIENCE)

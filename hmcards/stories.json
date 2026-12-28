@@ -1,0 +1,4437 @@
+{
+"1": {
+"fights": [
+{
+"episode": {
+"de": "Die Arena der Ninjas",
+"en": "The Ninja Poké-Showdown"
+},
+"foe": {
+"de": "Kogas Bluzuk",
+"en": "Koga’s Venonat"
+},
+"won": true,
+"year": 1997
+}
+],
+"friends": [
+{
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+{
+"de": "Ashs Schiggy",
+"en": "Ash’s Squirtle"
+},
+{
+"de": "Ashs Glurak",
+"en": "Ash’s Charizard"
+}
+],
+"who": {
+"de": "Ashs Bisasam",
+"en": "Ash’s Bulbasaur"
+}
+},
+"10": {
+"as": "12"
+},
+"104": {
+"as": "105"
+},
+"105": {
+"fights": [
+{
+"episode": {
+"de": "Feuer und Flamme!",
+"en": "Pushing the Fiery Envelope!"
+},
+"foe": {
+"de": "Mask Royales Fuegro",
+"en": "Masked Royal’s Incineroar"
+},
+"won": false,
+"year": 2018
+}
+],
+"friends": [],
+"who": {
+"de": "Kiawes Knogga",
+"en": "Kiawe’s Marowak"
+}
+},
+"109": {
+"as": "110"
+},
+"11": {
+"as": "12"
+},
+"110": {
+"fights": [
+{
+"episode": {
+"de": "Stachelsporen-Chaos",
+"en": "The Stun Spore Detour"
+},
+"foe": {
+"de": "Mistys Sterndu",
+"en": "Misty’s Staryu"
+},
+"won": false,
+"year": 1999
+}
+],
+"friends": [
+{
+"de": "Jessies Arbok",
+"en": "Jessie’s Arbok"
+}
+],
+"who": {
+"de": "James’ Smogmog",
+"en": "James’ Weezing"
+}
+},
+"118": {
+"fights": [
+{
+"episode": {
+"de": "Stachelsporen-Chaos",
+"en": "The Stun Spore Detour"
+},
+"foe": {
+"de": "James’ Sarzenia",
+"en": "James’ Victreebel"
+},
+"won": false,
+"year": 1999
+},
+{
+"episode": {
+"de": "Pure Enton-Power!",
+"en": "Just Add Water"
+},
+"foe": {
+"de": "Baldorfish",
+"en": "Qwilfish"
+},
+"won": false,
+"year": 2002
+}
+],
+"friends": [],
+"who": {
+"de": "Mistys Goldini",
+"en": "Misty’s Goldeen"
+}
+},
+"12": {
+"fights": [
+{
+"episode": {
+"de": "Die Herausforderung",
+"en": "Challenge of the Samurai"
+},
+"foe": {
+"de": "Pinsir",
+"en": "Pinsir"
+},
+"won": true,
+"year": 1997
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Smettbo",
+"en": "Ash’s Butterfree"
+}
+},
+"120": {
+"fights": [
+{
+"episode": {
+"de": "Stachelsporen-Chaos",
+"en": "The Stun Spore Detour"
+},
+"foe": {
+"de": "James’ Smogmog",
+"en": "James’ Weezing"
+},
+"won": true,
+"year": 1999
+},
+{
+"episode": {
+"de": "Entons Verschwinden",
+"en": "Bye Bye Psyduck"
+},
+"foe": {
+"de": "Marinas Tentoxa",
+"en": "Marina’s Tentacruel"
+},
+"won": true,
+"year": 1999
+}
+],
+"friends": [],
+"who": {
+"de": "Mistys Sterndu",
+"en": "Misty’s Staryu"
+}
+},
+"121": {
+"fights": [
+{
+"episode": {
+"de": "Übung macht den Meister",
+"en": "The School of Hard Knocks"
+},
+"foe": {
+"de": "Joes Ultrigaria",
+"en": "Joe’s Weepinbell"
+},
+"won": true,
+"year": 1997
+},
+{
+"episode": {
+"de": "Übung macht den Meister",
+"en": "The School of Hard Knocks"
+},
+"foe": {
+"de": "Giselles Georok",
+"en": "Giselle’s Graveler"
+},
+"won": false,
+"year": 1997
+}
+],
+"friends": [],
+"who": {
+"de": "Mistys Starmie",
+"en": "Misty’s Starmie"
+}
+},
+"123": {
+"fights": [],
+"friends": [
+{
+"de": "Ashs Glurak",
+"en": "Ash’s Charizard"
+}
+],
+"who": {
+"de": "Traceys Sichlor",
+"en": "Tracey’s Scyther"
+}
+},
+"125": {
+"as": "466"
+},
+"126": {
+"as": "467"
+},
+"129": {
+"as": "130"
+},
+"130": {
+"fights": [
+{
+"episode": {
+"de": "Wenn Regionen aufeinanderprallen!",
+"en": "When Regions Collide!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": false,
+"year": 2017
+}
+],
+"friends": [],
+"who": {
+"de": "Mistys Garados",
+"en": "Misty’s Gyarados"
+}
+},
+"133": {
+"fights": [],
+"friends": [
+{
+"de": "Chloes Evoli",
+"en": "Chloe’s Eevee"
+}
+],
+"who": {
+"de": "Tracys Evoli",
+"en": "Lana’s Eevee"
+}
+},
+"143": {
+"fights": [
+{
+"episode": {
+"de": "In der Hitze des Gefechts",
+"en": "Can't Beat the Heat!"
+},
+"foe": {
+"de": "Garys Nidoqueen",
+"en": "Gary’s Nidoqueen"
+},
+"won": true,
+"year": 2002
+},
+{
+"episode": {
+"de": "Barrys großer Kampf!",
+"en": "Casting a Paul on Barry!"
+},
+"foe": {
+"de": "Groink",
+"en": "Grumpig"
+},
+"won": true,
+"year": 2010
+}
+],
+"friends": [
+{
+"de": "Ashs Karnimani",
+"en": "Ash’s Totodile"
+},
+{
+"de": "Ashs Kingler",
+"en": "Ash’s Kingler"
+}
+],
+"who": {
+"de": "Ashs Relaxo",
+"en": "Ash’s Snorlax"
+}
+},
+"147": {
+"as": "149"
+},
+"148": {
+"as": "149"
+},
+"149": {
+"fights": [
+{
+"episode": {
+"de": "Raid-Kampf in den Ruinen!",
+"en": "Raid Battle in the Ruins!"
+},
+"foe": {
+"de": "Golgantes",
+"en": "Golurk"
+},
+"won": true,
+"year": 2020
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Dragoran",
+"en": "Ash’s Dragonite"
+}
+},
+"150": {
+"fights": [
+{
+"episode": {
+"de": "Der Kampf um den Erdorden",
+"en": "The Battle of the Badge"
+},
+"foe": {
+"de": "Garys Arkani",
+"en": "Gary’s Arcanine"
+},
+"won": true,
+"year": 1998
+}
+],
+"friends": [],
+"who": {
+"de": "Giovannis Mewtu",
+"en": "Giovanni’s Mewtwo"
+}
+},
+"152": {
+"as": "153"
+},
+"153": {
+"fights": [
+{
+"episode": {
+"de": "Die Arena von Azalea City!",
+"en": "Gettin' the Bugs Out"
+},
+"foe": {
+"de": "Kais Webarak",
+"en": "Bugsy’s Spinarak"
+},
+"won": true,
+"year": 2000
+},
+{
+"episode": {
+"de": "Der Maschock-Trainer",
+"en": "Machoke, Machoke Man!"
+},
+"foe": {
+"de": "Hartwigs Maschock",
+"en": "Chuck’s Machoke"
+},
+"won": true,
+"year": 2001
+},
+{
+"episode": {
+"de": "Der Maschock-Trainer",
+"en": "Machoke, Machoke Man!"
+},
+"foe": {
+"de": "Hartwigs Quappo",
+"en": "Chuck’s Poliwrath"
+},
+"won": true,
+"year": 2001
+},
+{
+"episode": {
+"de": "In der Hitze des Gefechts",
+"en": "Can't Beat the Heat!"
+},
+"foe": {
+"de": "Garys Turtok",
+"en": "Gary’s Blastoise"
+},
+"won": false,
+"year": 2002
+}
+],
+"friends": [
+{
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+}
+],
+"who": {
+"de": "Ashs Lorblatt",
+"en": "Ash’s Bayleef"
+}
+},
+"158": {
+"fights": [
+{
+"episode": {
+"de": "Gute Freunde – heiße Rivalen!",
+"en": "The Perfect Match!"
+},
+"foe": {
+"de": "Mistys Quaputzi",
+"en": "Misty’s Poliwhirl"
+},
+"won": false,
+"year": 2001
+}
+],
+"friends": [
+{
+"de": "Ashs Relaxo",
+"en": "Ash’s Snorlax"
+}
+],
+"who": {
+"de": "Ashs Karnimani",
+"en": "Ash’s Totodile"
+}
+},
+"163": {
+"as": "164"
+},
+"164": {
+"fights": [
+{
+"episode": {
+"de": "Von Geist zu Geist",
+"en": "From Ghost to Ghost"
+},
+"foe": {
+"de": "Jens’ Alpollo",
+"en": "Morty’s Haunter"
+},
+"won": true,
+"year": 2001
+},
+{
+"episode": {
+"de": "Von Geist zu Geist",
+"en": "From Ghost to Ghost"
+},
+"foe": {
+"de": "Jens’ Gengar",
+"en": "Morty’s Gengar"
+},
+"won": true,
+"year": 2001
+},
+{
+"episode": {
+"de": "Den Letzten beißt ein Kaumalat!",
+"en": "Working on a Right Move!"
+},
+"foe": {
+"de": "Conways Schlurplek",
+"en": "Conway’s Lickilicky"
+},
+"won": true,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Noctuh",
+"en": "Ash’s Noctowl"
+}
+},
+"167": {
+"as": "168"
+},
+"168": {
+"fights": [
+{
+"episode": {
+"de": "Reingelegt!",
+"en": "The Saffron Con"
+},
+"foe": {
+"de": "Jessies Woingenau",
+"en": "Jessie’s Wobbuffet"
+},
+"won": true,
+"year": 2005
+}
+],
+"friends": [],
+"who": {
+"de": "Harleys Ariados",
+"en": "Harley’s Ariados"
+}
+},
+"172": {
+"as": "25"
+},
+"174": {
+"as": "40"
+},
+"175": {
+"as": "468"
+},
+"176": {
+"as": "468"
+},
+"186": {
+"fights": [
+{
+"episode": {
+"de": "Gute Freunde – heiße Rivalen!",
+"en": "The Perfect Match!"
+},
+"foe": {
+"de": "Ashs Karnimani",
+"en": "Ash’s Totodile"
+},
+"won": true,
+"year": 2001
+},
+{
+"episode": {
+"de": "Auf Wiedersehen, Freunde!",
+"en": "Gotta Catch Ya Later!"
+},
+"foe": {
+"de": "Nockchan",
+"en": "Hitmonchan"
+},
+"won": true,
+"year": 2002
+}
+],
+"friends": [
+{
+"de": "Mistys Sterndu",
+"en": "Misty’s Staryu"
+},
+{
+"de": "Mistys Goldini",
+"en": "Misty’s Goldeen"
+},
+{
+"de": "Mistys Enton",
+"en": "Misty’s Psyduck"
+}
+],
+"who": {
+"de": "Mistys Quaxo",
+"en": "Misty’s Politoed"
+}
+},
+"196": {
+"fights": [
+{
+"episode": {
+"de": "Die blaue Tapferkeitsmedaille",
+"en": "The Blue Badge Of Courage"
+},
+"foe": {
+"de": "Mistys Corasonn",
+"en": "Misty’s Corsola"
+},
+"won": true,
+"year": 2003
+},
+{
+"episode": {
+"de": "Tea Time",
+"en": "Trouble's Brewing"
+},
+"foe": {
+"de": "Jessies Arbok",
+"en": "Jessie’s Arbok"
+},
+"won": false,
+"year": 2001
+}
+],
+"friends": [],
+"who": {
+"de": "Sakuras Psiana",
+"en": "Sakura’s Espeon"
+}
+},
+"197": {
+"fights": [
+{
+"episode": {
+"de": "Stromausfall im Kraftwerk",
+"en": "Power Play!"
+},
+"foe": {
+"de": "Simsala",
+"en": "Alakazam"
+},
+"won": true,
+"year": 2000
+}
+],
+"friends": [],
+"who": {
+"de": "Garys Nachtara",
+"en": "Gary’s Umbreon"
+}
+},
+"198": {
+"as": "430"
+},
+"2": {
+"as": "3"
+},
+"204": {
+"as": "205"
+},
+"205": {
+"fights": [
+{
+"episode": {
+"de": "Auf Wiedersehen, Freunde!",
+"en": "Gotta Catch Ya Later!"
+},
+"foe": {
+"de": "Kicklee",
+"en": "Hitmonlee"
+},
+"won": true,
+"year": 2002
+}
+],
+"friends": [],
+"who": {
+"de": "Rockos Forstellka",
+"en": "Brock’s Forretress"
+}
+},
+"207": {
+"as": "472"
+},
+"214": {
+"fights": [
+{
+"episode": {
+"de": "Das Turnier ist eröffnet",
+"en": "League Unleashed!"
+},
+"foe": {
+"de": "Nandos Zirpeise",
+"en": "Nando’s Kricketune"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Unbesiegbar gibt's nicht!!",
+"en": "The Semi-Final Frontier!"
+},
+"foe": {
+"de": "Tobias’ Darkrai",
+"en": "Tobias’ Darkrai"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Skaraborn",
+"en": "Ash’s Heracross"
+}
+},
+"215": {
+"as": "461"
+},
+"216": {
+"as": "217"
+},
+"217": {
+"fights": [
+{
+"episode": {
+"de": "Ein strategisches Feuerwerk!",
+"en": "Evolving Strategies!"
+},
+"foe": {
+"de": "Ashs Bamelin",
+"en": "Ash’s Buizel"
+},
+"won": true,
+"year": 2009
+},
+{
+"episode": {
+"de": "Barrys großer Kampf!",
+"en": "Casting a Paul on Barry!"
+},
+"foe": {
+"de": "Barrys Kicklee",
+"en": "Barry’s Hitmonlee"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Ein strategisches Feuerwerk!",
+"en": "Evolving Strategies!"
+},
+"foe": {
+"de": "Ashs Panflam",
+"en": "Ash’s Chimchar"
+},
+"won": false,
+"year": 2009
+},
+{
+"episode": {
+"de": "Pyramid-aler Zorn!",
+"en": "A Pyramiding Rage!"
+},
+"foe": {
+"de": "Brandons Regice",
+"en": "Brandon’s Regice"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Pauls Ursaring",
+"en": "Paul’s Ursaring"
+}
+},
+"220": {
+"as": "473"
+},
+"221": {
+"as": "473"
+},
+"222": {
+"fights": [
+{
+"episode": {
+"de": "Die blaue Tapferkeitsmedaille",
+"en": "The Blue Badge Of Courage"
+},
+"foe": {
+"de": "Sakuras Psiana",
+"en": "Sakura’s Espeon"
+},
+"won": false,
+"year": 2003
+}
+],
+"friends": [],
+"who": {
+"de": "Mistys Corasonn",
+"en": "Misty’s Corsola"
+}
+},
+"23": {
+"as": "24"
+},
+"231": {
+"as": "232"
+},
+"232": {
+"fights": [
+{
+"episode": {
+"de": "Der eiskalte Norbert",
+"en": "As Cold as Pryce"
+},
+"foe": {
+"de": "Norberts Jugong",
+"en": "Pryce’s Dewgong"
+},
+"won": false,
+"year": 2002
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Donphan",
+"en": "Ash’s Donphan"
+}
+},
+"239": {
+"as": "466"
+},
+"24": {
+"fights": [
+{
+"episode": {
+"de": "Das Prinzessinnenfest",
+"en": "Princess vs. Princess"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": false,
+"year": 1998
+},
+{
+"episode": {
+"de": "Geister in Teak City",
+"en": "A Ghost of a Chance"
+},
+"foe": {
+"de": "Jens’ Gengar",
+"en": "Morty’s Gengar"
+},
+"won": false,
+"year": 2001
+}
+],
+"friends": [
+{
+"de": "James’ Smogmog",
+"en": "James’ Weezing"
+}
+],
+"who": {
+"de": "Jessies Arbok",
+"en": "Jessie’s Arbok"
+}
+},
+"240": {
+"as": "467"
+},
+"25": {
+"fights": [
+{
+"episode": {
+"de": "In der Höhle des Drachen",
+"en": "Enter the Dragonite"
+},
+"foe": {
+"de": "Drakes Dragoran",
+"en": "Drake’s Dragonite"
+},
+"won": true,
+"year": 1999
+},
+{
+"episode": {
+"de": "Der Eis-Preis",
+"en": "Nice Pryce, Baby!"
+},
+"foe": {
+"de": "Norberts Keifel",
+"en": "Pryce’s Piloswine"
+},
+"won": true,
+"year": 2002
+},
+{
+"episode": {
+"de": "Der erste offizielle Kampf",
+"en": "The Winner by a Nosepass"
+},
+"foe": {
+"de": "Felizias Nasgnet",
+"en": "Roxanne’s Nosepass"
+},
+"won": true,
+"year": 2003
+},
+{
+"episode": {
+"de": "Trainer, Trainer!",
+"en": "Barry’s Busting Out All Over!"
+},
+"foe": {
+"de": "Barrys Impoleon",
+"en": "Barry’s Empoleon"
+},
+"won": true,
+"year": 2008
+},
+{
+"episode": {
+"de": "Der Rivale darf nicht gewinnen!",
+"en": "Mission: Defeat Your Rival!"
+},
+"foe": {
+"de": "Diaz’ Serpiroyal",
+"en": "Trip’s Serperior"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Partner gegen Partner!",
+"en": "Partners in Time!"
+},
+"foe": {
+"de": "Delions Glurak",
+"en": "Leon’s Charizard"
+},
+"won": true,
+"year": 2022
+},
+{
+"episode": {
+"de": "Kampf um den Flügelorden",
+"en": "Fighting Flyer with Fire"
+},
+"foe": {
+"de": "Falks Tauboss",
+"en": "Falkner’s Pidgeot"
+},
+"won": false,
+"year": 2000
+}
+],
+"friends": [
+{
+"de": "Ashs Glurak",
+"en": "Ash’s Charizard"
+},
+{
+"de": "Ashs Bisasam",
+"en": "Ash’s Bulbasaur"
+},
+{
+"de": "Ashs Schiggy",
+"en": "Ash’s Squirtle"
+},
+{
+"de": "Lucias Plinfa",
+"en": "Dawn’s Piplup"
+},
+{
+"de": "Richies Pikachu",
+"en": "Ritchie’s Pikachu"
+}
+],
+"who": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+}
+},
+"252": {
+"as": "254"
+},
+"253": {
+"as": "254"
+},
+"254": {
+"fights": [
+{
+"episode": {
+"de": "Strategie ist alles!",
+"en": "Just One of the Geysers"
+},
+"foe": {
+"de": "Kamillos Hariyama",
+"en": "Brawly’s Hariyama"
+},
+"won": true,
+"year": 2003
+},
+{
+"episode": {
+"de": "Kampf um den sechsten Orden",
+"en": "Sky High Gym Battle!"
+},
+"foe": {
+"de": "Wibkes Altaria",
+"en": "Winona’s Altaria"
+},
+"won": true,
+"year": 2004
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Gewaldro",
+"en": "Ash’s Sceptile"
+}
+},
+"255": {
+"as": "257"
+},
+"256": {
+"as": "257"
+},
+"257": {
+"fights": [
+{
+"episode": {
+"de": "Rock 'n' Roll",
+"en": "Weekend Warrior"
+},
+"foe": {
+"de": "Jeremys Bisaflor",
+"en": "Jeremy’s Venusaur"
+},
+"won": true,
+"year": 2005
+}
+],
+"friends": [],
+"who": {
+"de": "Maikes Lohgock",
+"en": "May’s Blaziken"
+}
+},
+"265": {
+"as": "267"
+},
+"266": {
+"as": "267"
+},
+"267": {
+"fights": [
+{
+"episode": {
+"de": "Maike macht's möglich",
+"en": "Come What May!"
+},
+"foe": {
+"de": "Jessies Pudox",
+"en": "Jessie’s Dustox"
+},
+"won": true,
+"year": 2003
+},
+{
+"episode": {
+"de": "Nerven bewahren!",
+"en": "Strategy with a Smile!"
+},
+"foe": {
+"de": "Zoeys Charmian",
+"en": "Zoey’s Glameow"
+},
+"won": true,
+"year": 2008
+},
+{
+"episode": {
+"de": "Hopp oder top!",
+"en": "Win, Lose or Drew!"
+},
+"foe": {
+"de": "Drews Roselia",
+"en": "Drew’s Roselia"
+},
+"won": false,
+"year": 2003
+}
+],
+"friends": [],
+"who": {
+"de": "Maikes Papinella",
+"en": "May’s Beautifly"
+}
+},
+"276": {
+"as": "277"
+},
+"277": {
+"fights": [
+{
+"episode": {
+"de": "Unbesiegbar gibt's nicht!!",
+"en": "The Semi-Final Frontier!"
+},
+"foe": {
+"de": "Tobias’ Latios",
+"en": "Tobias’ Latios"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [
+{
+"de": "Ashs Dragoran",
+"en": "Ash’s Dragonite"
+}
+],
+"who": {
+"de": "Ashs Schwalboss",
+"en": "Ash’s Swellow"
+}
+},
+"287": {
+"as": "288"
+},
+"288": {
+"fights": [
+{
+"episode": {
+"de": "Power zum Umfallen!",
+"en": "Balance of Power"
+},
+"foe": {
+"de": "Ashs Qurtel",
+"en": "Ash’s Torkoal"
+},
+"won": true,
+"year": 2004
+}
+],
+"friends": [],
+"who": {
+"de": "Normans Muntier",
+"en": "Norman’s Vigoroth"
+}
+},
+"29": {
+"as": "31"
+},
+"290": {
+"as": "291"
+},
+"291": {
+"fights": [
+{
+"episode": {
+"de": "Ein Strategiekampf, der es in sich hat!",
+"en": "A Real Rival Rouser!"
+},
+"foe": {
+"de": "Ashs Panferno",
+"en": "Ash’s Infernape"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Pauls Ninjask",
+"en": "Paul’s Ninjask"
+}
+},
+"3": {
+"fights": [
+{
+"episode": {
+"de": "Hochmut kommt vor dem Fall",
+"en": "A Cacturne for the Worse"
+},
+"foe": {
+"de": "Harleys Noktuska",
+"en": "Harley’s Cacturne"
+},
+"won": true,
+"year": 2004
+}
+],
+"friends": [],
+"who": {
+"de": "Maikes Bisaflor",
+"en": "May’s Venusaur"
+}
+},
+"30": {
+"as": "31"
+},
+"304": {
+"as": "306"
+},
+"305": {
+"as": "306"
+},
+"306": {
+"fights": [
+{
+"episode": {
+"de": "Ash gegen Paul!",
+"en": "Familiarity Breeds Strategy!"
+},
+"foe": {
+"de": "Ashs Panferno",
+"en": "Ash’s Infernape"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Pauls Stolloss",
+"en": "Paul’s Aggron"
+}
+},
+"31": {
+"fights": [
+{
+"episode": {
+"de": "Alte Rivalen",
+"en": "The Ties That Bind"
+},
+"foe": {
+"de": "Ashs Tauros",
+"en": "Ash’s Tauros"
+},
+"won": true,
+"year": 2002
+},
+{
+"episode": {
+"de": "In der Hitze des Gefechts",
+"en": "Can't Beat the Heat!"
+},
+"foe": {
+"de": "Ashs Relaxo",
+"en": "Ash’s Snorlax"
+},
+"won": false,
+"year": 2002
+}
+],
+"friends": [],
+"who": {
+"de": "Garys Nidoqueen",
+"en": "Gary’s Nidoqueen"
+}
+},
+"315": {
+"as": "407"
+},
+"324": {
+"fights": [
+{
+"episode": {
+"de": "Power zum Umfallen!",
+"en": "Balance of Power"
+},
+"foe": {
+"de": "Normans Bummelz",
+"en": "Norman’s Slakoth"
+},
+"won": true,
+"year": 2004
+},
+{
+"episode": {
+"de": "Und der Gewinner ist?",
+"en": "At the End of the Fray"
+},
+"foe": {
+"de": "Tysons Tengulist",
+"en": "Tyson’s Shiftry"
+},
+"won": true,
+"year": 2005
+},
+{
+"episode": {
+"de": "Power zum Umfallen!",
+"en": "Balance of Power"
+},
+"foe": {
+"de": "Normans Muntier",
+"en": "Norman’s Vigoroth"
+},
+"won": false,
+"year": 2004
+},
+{
+"episode": {
+"de": "Und der Gewinner ist?",
+"en": "At the End of the Fray"
+},
+"foe": {
+"de": "Tysons Hariyama",
+"en": "Tyson’s Hariyama"
+},
+"won": false,
+"year": 2005
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Qurtel",
+"en": "Ash’s Torkoal"
+}
+},
+"331": {
+"as": "332"
+},
+"332": {
+"fights": [
+{
+"episode": {
+"de": "Hochmut kommt vor dem Fall",
+"en": "A Cacturne for the Worse"
+},
+"foe": {
+"de": "Maikes Bisasam",
+"en": "May’s Bulbasaur"
+},
+"won": false,
+"year": 2004
+}
+],
+"friends": [],
+"who": {
+"de": "Harleys Noktuska",
+"en": "Harley’s Cacturne"
+}
+},
+"341": {
+"fights": [
+{
+"episode": {
+"de": "Das große Gähnen",
+"en": "Going, Going, Yawn"
+},
+"foe": {
+"de": "Flavias Magcargo",
+"en": "Flannery’s Magcargo"
+},
+"won": true,
+"year": 2003
+},
+{
+"episode": {
+"de": "Wettkampf der Strategien",
+"en": "A Judgment Brawl"
+},
+"foe": {
+"de": "Morrisons Girafarig",
+"en": "Morrison’s Girafarig"
+},
+"won": true,
+"year": 2005
+},
+{
+"episode": {
+"de": "Strategie ist alles!",
+"en": "Just One of the Geysers"
+},
+"foe": {
+"de": "Kamillos Hariyama",
+"en": "Brawly’s Hariyama"
+},
+"won": false,
+"year": 2003
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Krebscorps",
+"en": "Ash’s Corphish"
+}
+},
+"361": {
+"as": "362"
+},
+"362": {
+"fights": [
+{
+"episode": {
+"de": "Die Attacken-Sonate",
+"en": "Shocks and Bonds"
+},
+"foe": {
+"de": "Morrisons Metang",
+"en": "Morrison’s Metang"
+},
+"won": true,
+"year": 2005
+},
+{
+"episode": {
+"de": "Die Attacken-Sonate",
+"en": "Shocks and Bonds"
+},
+"foe": {
+"de": "Kathies Traunfugil",
+"en": "Katie’s Misdreavus"
+},
+"won": true,
+"year": 2005
+}
+],
+"friends": [
+{
+"de": "Ashs Pescragon",
+"en": "Ash’s Dracovish"
+}
+],
+"who": {
+"de": "Ashs Firnontor",
+"en": "Ash’s Glalie"
+}
+},
+"37": {
+"fights": [
+{
+"episode": {
+"de": "Das Kampffeld der Wahrheit und Liebe!",
+"en": "The Battlefield of Truth and Love!"
+},
+"foe": {
+"de": "Gladios Nachtara",
+"en": "Gladion’s Umbreon"
+},
+"won": false,
+"year": 2019
+}
+],
+"friends": [],
+"who": {
+"de": "Lillys Vulpix",
+"en": "Lillie’s Vulpix"
+}
+},
+"387": {
+"as": "389"
+},
+"388": {
+"as": "389"
+},
+"389": {
+"fights": [
+{
+"episode": {
+"de": "Mit Eifer und Mut wird alles gut!",
+"en": "Pedal to the Mettle!"
+},
+"foe": {
+"de": "Pauls Kramshef",
+"en": "Paul’s Honchkrow"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [
+{
+"de": "Ashs Zurrokex",
+"en": "Ash’s Scraggy"
+}
+],
+"who": {
+"de": "Ashs Chelterrar",
+"en": "Ash’s Torterra"
+}
+},
+"39": {
+"as": "40"
+},
+"390": {
+"as": "392"
+},
+"391": {
+"as": "392"
+},
+"392": {
+"fights": [
+{
+"episode": {
+"de": "Außen hui, innen pfui!",
+"en": "Shapes of Things to Come!"
+},
+"foe": {
+"de": "Veits Onix",
+"en": "Roark’s Onix"
+},
+"won": true,
+"year": 2007
+},
+{
+"episode": {
+"de": "Trainer, Trainer!",
+"en": "Barry’s Busting Out All Over!"
+},
+"foe": {
+"de": "Barrys Staraptor",
+"en": "Barry’s Staraptor"
+},
+"won": true,
+"year": 2008
+},
+{
+"episode": {
+"de": "Ein Strategiekampf, der es in sich hat!",
+"en": "A Real Rival Rouser!"
+},
+"foe": {
+"de": "Pauls Ninjask",
+"en": "Paul’s Ninjask"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Ash gegen Paul!",
+"en": "Familiarity Breeds Strategy!"
+},
+"foe": {
+"de": "Pauls Stolloss",
+"en": "Paul’s Aggron"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Trainer, Trainer!",
+"en": "Barry’s Busting Out All Over!"
+},
+"foe": {
+"de": "Barrys Roserade",
+"en": "Barry’s Roserade"
+},
+"won": false,
+"year": 2008
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Panferno",
+"en": "Ash’s Infernape"
+}
+},
+"393": {
+"fights": [
+{
+"episode": {
+"de": "Lucias große Chance!?",
+"en": "Settling a Not-So-Old Score!"
+},
+"foe": {
+"de": "Pudox",
+"en": "Dustox"
+},
+"won": true,
+"year": 2007
+},
+{
+"episode": {
+"de": "Lucias große Chance!?",
+"en": "Settling a Not-So-Old Score!"
+},
+"foe": {
+"de": "Kindwurm",
+"en": "Bagon"
+},
+"won": true,
+"year": 2007
+}
+],
+"friends": [
+{
+"de": "Lucias Togekiss",
+"en": "Dawn’s Togekiss"
+},
+{
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+}
+],
+"who": {
+"de": "Lucias Plinfa",
+"en": "Dawn’s Piplup"
+}
+},
+"394": {
+"as": "395"
+},
+"395": {
+"fights": [
+{
+"episode": {
+"de": "Schnapp dir das Kaumalat!",
+"en": "Gotta Get a Gible!"
+},
+"foe": {
+"de": "Ashs Kaumalat",
+"en": "Ash’s Gible"
+},
+"won": true,
+"year": 2009
+},
+{
+"episode": {
+"de": "Trainer, Trainer!",
+"en": "Barry’s Busting Out All Over!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": false,
+"year": 2008
+},
+{
+"episode": {
+"de": "Barrys großer Kampf!",
+"en": "Casting a Paul on Barry!"
+},
+"foe": {
+"de": "Pauls Elevoltek",
+"en": "Paul’s Electivire"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Barrys Impoleon",
+"en": "Barry’s Empoleon"
+}
+},
+"396": {
+"as": "398"
+},
+"397": {
+"as": "398"
+},
+"398": {
+"fights": [
+{
+"episode": {
+"de": "Die unschlagbaren Drei",
+"en": "A Grass Menagerie!"
+},
+"foe": {
+"de": "Silvanas Kikugi",
+"en": "Gardenia’s Cherubi"
+},
+"won": true,
+"year": 2007
+},
+{
+"episode": {
+"de": "Hoch, höher, abgestürzt!",
+"en": "Pursuing a Lofty Goal!"
+},
+"foe": {
+"de": "Pauls Kramshef",
+"en": "Paul’s Honchkrow"
+},
+"won": true,
+"year": 2009
+},
+{
+"episode": {
+"de": "Das Turnier ist eröffnet",
+"en": "League Unleashed!"
+},
+"foe": {
+"de": "Nandos Roserade",
+"en": "Nando’s Roserade"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Das Turnier ist eröffnet",
+"en": "League Unleashed!"
+},
+"foe": {
+"de": "Nandos Armaldo",
+"en": "Nando’s Armaldo"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Staraptor",
+"en": "Ash’s Staraptor"
+}
+},
+"4": {
+"as": "6"
+},
+"40": {
+"fights": [
+{
+"episode": {
+"de": "Jetzt geht's los",
+"en": "Thinning the Hoard!"
+},
+"foe": {
+"de": "Maikes Mampfaxo",
+"en": "May’s Munchlax"
+},
+"won": false,
+"year": 2006
+}
+],
+"friends": [],
+"who": {
+"de": "Harleys Knuddeluff",
+"en": "Harley’s Wigglytuff"
+}
+},
+"401": {
+"as": "402"
+},
+"402": {
+"fights": [
+{
+"episode": {
+"de": "Das Turnier ist eröffnet",
+"en": "League Unleashed!"
+},
+"foe": {
+"de": "Ashs Skaraborn",
+"en": "Ash’s Heracross"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Nandos Zirpeise",
+"en": "Nando’s Kricketune"
+}
+},
+"406": {
+"as": "407"
+},
+"407": {
+"fights": [
+{
+"episode": {
+"de": "Geplatzte Träume!",
+"en": "Dawn's Early Night!"
+},
+"foe": {
+"de": "Jessies Vipitis",
+"en": "Jessie’s Seviper"
+},
+"won": true,
+"year": 2007
+},
+{
+"episode": {
+"de": "Das Turnier ist eröffnet",
+"en": "League Unleashed!"
+},
+"foe": {
+"de": "Ashs Staraptor",
+"en": "Ash’s Staraptor"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Nandos Roserade",
+"en": "Nando’s Roserade"
+}
+},
+"418": {
+"fights": [
+{
+"episode": {
+"de": "Power Crash(er)-Kurs",
+"en": "A Crasher Course in Power!"
+},
+"foe": {
+"de": "Marinus’ Morlord",
+"en": "Crasher Wake’s Quagsire"
+},
+"won": true,
+"year": 2008
+},
+{
+"episode": {
+"de": "Power Crash(er)-Kurs",
+"en": "A Crasher Course in Power!"
+},
+"foe": {
+"de": "Marinus’ Bojelin",
+"en": "Crasher Wake’s Floatzel"
+},
+"won": true,
+"year": 2008
+},
+{
+"episode": {
+"de": "Drei gegen drei!",
+"en": "Shield with a Twist!"
+},
+"foe": {
+"de": "Laminas Gengar",
+"en": "Fantina’s Gengar"
+},
+"won": true,
+"year": 2008
+},
+{
+"episode": {
+"de": "Drei gegen drei!",
+"en": "Shield with a Twist!"
+},
+"foe": {
+"de": "Laminas Drifzepeli",
+"en": "Fantina’s Drifblim"
+},
+"won": false,
+"year": 2008
+},
+{
+"episode": {
+"de": "Ein strategisches Feuerwerk!",
+"en": "Evolving Strategies!"
+},
+"foe": {
+"de": "Pauls Ursaring",
+"en": "Paul’s Ursaring"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Bamelin",
+"en": "Ash’s Buizel"
+}
+},
+"430": {
+"fights": [
+{
+"episode": {
+"de": "Mit Eifer und Mut wird alles gut!",
+"en": "Pedal to the Mettle!"
+},
+"foe": {
+"de": "Ashs Chelcarain",
+"en": "Ash’s Grotle"
+},
+"won": true,
+"year": 2009
+},
+{
+"episode": {
+"de": "Hoch, höher, abgestürzt!",
+"en": "Pursuing a Lofty Goal!"
+},
+"foe": {
+"de": "Ashs Staraptor",
+"en": "Ash’s Staraptor"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Pauls Kramshef",
+"en": "Paul’s Honchkrow"
+}
+},
+"431": {
+"as": "432"
+},
+"432": {
+"fights": [
+{
+"episode": {
+"de": "Auf den letzten Drücker!",
+"en": "Saving the World from Ruins!"
+},
+"foe": {
+"de": "Team Rockets Mauzi",
+"en": "Team Rocket’s Meowth"
+},
+"won": true,
+"year": 2009
+},
+{
+"episode": {
+"de": "Der große Kampf um Raum und Zeit!",
+"en": "The Battle Finale of Legend!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Mars’ Shnurgarst",
+"en": "Mars’ Purugly"
+}
+},
+"434": {
+"as": "435"
+},
+"435": {
+"fights": [
+{
+"episode": {
+"de": "Der große Kampf um Raum und Zeit!",
+"en": "The Battle Finale of Legend!"
+},
+"foe": {
+"de": "Cynthias Knakrack",
+"en": "Cynthia’s Garchomp"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Jupiters Skuntank",
+"en": "Jupiter’s Skuntank"
+}
+},
+"443": {
+"fights": [
+{
+"episode": {
+"de": "Den Letzten beißt ein Kaumalat!",
+"en": "Working on a Right Move!"
+},
+"foe": {
+"de": "Conways Zwirrfinst",
+"en": "Conway’s Dusknoir"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Schnapp dir das Kaumalat!",
+"en": "Gotta Get a Gible!"
+},
+"foe": {
+"de": "Barrys Impoleon",
+"en": "Barry’s Empoleon"
+},
+"won": false,
+"year": 2009
+},
+{
+"episode": {
+"de": "Unbesiegbar gibt's nicht!!",
+"en": "The Semi-Final Frontier!"
+},
+"foe": {
+"de": "Tobias’ Darkrai",
+"en": "Tobias’ Darkrai"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Kaumalat",
+"en": "Ash’s Gible"
+}
+},
+"444": {
+"as": "445"
+},
+"445": {
+"fights": [
+{
+"episode": {
+"de": "Der große Traum der Meisterin!",
+"en": "Top-Down Training!"
+},
+"foe": {
+"de": "Lucians Bronzong",
+"en": "Lucian’s Bronzong"
+},
+"won": true,
+"year": 2007
+},
+{
+"episode": {
+"de": "Der große Traum der Meisterin!",
+"en": "Top-Down Training!"
+},
+"foe": {
+"de": "Pauls Snibunna",
+"en": "Paul’s Weavile"
+},
+"won": true,
+"year": 2007
+},
+{
+"episode": {
+"de": "In die Hände gespielt!",
+"en": "Aiding the Enemy!"
+},
+"foe": {
+"de": "Herbaros Papinella",
+"en": "Aaron’s Beautifly"
+},
+"won": true,
+"year": 2008
+}
+],
+"friends": [],
+"who": {
+"de": "Cynthias Knakrack",
+"en": "Cynthia’s Garchomp"
+}
+},
+"446": {
+"as": "143"
+},
+"447": {
+"as": "448"
+},
+"448": {
+"fights": [
+{
+"episode": {
+"de": "Hart im Nehmen!",
+"en": "Toughing It Out!"
+},
+"foe": {
+"de": "Porenta",
+"en": "Farfetch’d"
+},
+"won": true,
+"year": 2020
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Lucario",
+"en": "Ash’s Lucario"
+}
+},
+"451": {
+"as": "452"
+},
+"452": {
+"fights": [
+{
+"episode": {
+"de": "Ein Strategiekampf, der es in sich hat!",
+"en": "A Real Rival Rouser!"
+},
+"foe": {
+"de": "Ashs Bamelin",
+"en": "Ash’s Buizel"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Ein Strategiekampf, der es in sich hat!",
+"en": "A Real Rival Rouser!"
+},
+"foe": {
+"de": "Ashs Staraptor",
+"en": "Ash’s Staraptor"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Ein Strategiekampf, der es in sich hat!",
+"en": "A Real Rival Rouser!"
+},
+"foe": {
+"de": "Ashs Skorgro",
+"en": "Ash’s Gliscor"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Pauls Piondragi",
+"en": "Paul’s Drapion"
+}
+},
+"453": {
+"fights": [
+{
+"episode": {
+"de": "Der große Kampf um Raum und Zeit!",
+"en": "The Battle Finale of Legend!"
+},
+"foe": {
+"de": "Saturns Toxiquak",
+"en": "Saturn’s Toxicroak"
+},
+"won": true,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Rockos Glibunkel",
+"en": "Brock’s Croagunk"
+}
+},
+"454": {
+"fights": [
+{
+"episode": {
+"de": "Der große Kampf um Raum und Zeit!",
+"en": "The Battle Finale of Legend!"
+},
+"foe": {
+"de": "Rockos Glibunkel",
+"en": "Brock’s Croagunk"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Saturns Toxiquak",
+"en": "Saturn’s Toxicroak"
+}
+},
+"455": {
+"fights": [
+{
+"episode": {
+"de": "Verkleidungstausch!",
+"en": "Dressed for Jess Success!"
+},
+"foe": {
+"de": "Lucias Mamutel",
+"en": "Dawn’s Mamoswine"
+},
+"won": true,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "James’ Venuflibis",
+"en": "James’ Carnivine"
+}
+},
+"461": {
+"fights": [
+{
+"episode": {
+"de": "Der große Traum der Meisterin!",
+"en": "Top-Down Training!"
+},
+"foe": {
+"de": "Cynthias Knakrack",
+"en": "Cynthia’s Garchomp"
+},
+"won": false,
+"year": 2007
+},
+{
+"episode": {
+"de": "Mit Eifer und Mut wird alles gut!",
+"en": "Pedal to the Mettle!"
+},
+"foe": {
+"de": "Ashs Staraptor",
+"en": "Ash’s Staraptor"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Pauls Snibunna",
+"en": "Paul’s Weavile"
+}
+},
+"466": {
+"fights": [
+{
+"episode": {
+"de": "Ein strategisches Feuerwerk!",
+"en": "Evolving Strategies!"
+},
+"foe": {
+"de": "Ashs Panpyro",
+"en": "Ash’s Monferno"
+},
+"won": true,
+"year": 2009
+},
+{
+"episode": {
+"de": "Barrys großer Kampf!",
+"en": "Casting a Paul on Barry!"
+},
+"foe": {
+"de": "Barrys Impoleon",
+"en": "Barry’s Empoleon"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Ein Gegner, der Respekt verdient!",
+"en": "Battling a Thaw in Relations!"
+},
+"foe": {
+"de": "Ashs Skorgro",
+"en": "Ash’s Gliscor"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Ein Gegner, der Respekt verdient!",
+"en": "Battling a Thaw in Relations!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Pyramid-aler Zorn!",
+"en": "A Pyramiding Rage!"
+},
+"foe": {
+"de": "Brandons Regirock",
+"en": "Brandon’s Regirock"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Pauls Elevoltek",
+"en": "Paul’s Electivire"
+}
+},
+"467": {
+"fights": [
+{
+"episode": {
+"de": "Barrys großer Kampf!",
+"en": "Casting a Paul on Barry!"
+},
+"foe": {
+"de": "Barrys Panzaeron",
+"en": "Barry’s Skarmory"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Pyramid-aler Zorn!",
+"en": "A Pyramiding Rage!"
+},
+"foe": {
+"de": "Brandons Regirock",
+"en": "Brandon’s Regirock"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Pauls Magbrant",
+"en": "Paul’s Magmortar"
+}
+},
+"468": {
+"fights": [],
+"friends": [
+{
+"de": "Lucias Plinfa",
+"en": "Dawn’s Piplup"
+}
+],
+"who": {
+"de": "Lucias Togekiss",
+"en": "Dawn’s Togekiss"
+}
+},
+"471": {
+"fights": [
+{
+"episode": {
+"de": "Jetzt geht's los",
+"en": "Thinning the Hoard!"
+},
+"foe": {
+"de": "Harleys Noktuska",
+"en": "Harley’s Cacturne"
+},
+"won": true,
+"year": 2006
+},
+{
+"episode": {
+"de": "Jetzt geht's los",
+"en": "Thinning the Hoard!"
+},
+"foe": {
+"de": "Harleys Knuddeluff",
+"en": "Harley’s Wigglytuff"
+},
+"won": true,
+"year": 2006
+}
+],
+"friends": [],
+"who": {
+"de": "Maikes Glaziola",
+"en": "May’s Glaceon"
+}
+},
+"472": {
+"fights": [
+{
+"episode": {
+"de": "Ein Strategiekampf, der es in sich hat!",
+"en": "A Real Rival Rouser!"
+},
+"foe": {
+"de": "Pauls Piondragi",
+"en": "Paul’s Drapion"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Panflam in Flammen!",
+"en": "Chim - Charred!"
+},
+"foe": {
+"de": "Pauls Skorgro",
+"en": "Paul’s Gliscor"
+},
+"won": false,
+"year": 2008
+},
+{
+"episode": {
+"de": "Ein Gegner, der Respekt verdient!",
+"en": "Battling a Thaw in Relations!"
+},
+"foe": {
+"de": "Pauls Elevoltek",
+"en": "Paul’s Electivire"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [
+{
+"de": "Ashs Matrifol",
+"en": "Ash’s Leavanny"
+},
+{
+"de": "Ashs Noctuh",
+"en": "Ash’s Noctowl"
+}
+],
+"who": {
+"de": "Ashs Skorgro",
+"en": "Ash’s Gliscor"
+}
+},
+"473": {
+"fights": [
+{
+"episode": {
+"de": "Verkleidungstausch!",
+"en": "Dressed for Jess Success!"
+},
+"foe": {
+"de": "James’ Venuflibis",
+"en": "James’ Carnivine"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Lucias Mamutel",
+"en": "Dawn’s Mamoswine"
+}
+},
+"495": {
+"fights": [
+{
+"episode": {
+"de": "Zwei Rivalen im Pokémon-Kampfklub!",
+"en": "A Rival Battle for Club Champ!"
+},
+"foe": {
+"de": "Diaz’ Efoserp",
+"en": "Trip’s Servine"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Zwei Rivalen im Pokémon-Kampfklub!",
+"en": "A Rival Battle for Club Champ!"
+},
+"foe": {
+"de": "Diaz’ Quabbel",
+"en": "Trip’s Frillish"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Serpifeu",
+"en": "Ash’s Snivy"
+}
+},
+"496": {
+"as": "497"
+},
+"497": {
+"fights": [
+{
+"episode": {
+"de": "Im Schatten von Zekrom!",
+"en": "In the Shadow of Zekrom!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Der Rivale darf nicht gewinnen!",
+"en": "Mission: Defeat Your Rival!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": false,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Diaz’ Serpiroyal",
+"en": "Trip’s Serperior"
+}
+},
+"498": {
+"as": "500"
+},
+"499": {
+"fights": [
+{
+"episode": {
+"de": "Keine Wahl, aber dreifache Qual!",
+"en": "Triple Leaders, Team Threats!"
+},
+"foe": {
+"de": "Maiks Grillmak",
+"en": "Chili’s Pansear"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Die Geheimwaffe von Carsten!",
+"en": "Cameron's Secret Weapon!"
+},
+"foe": {
+"de": "Carstens Tentantel",
+"en": "Cameron’s Ferrothorn"
+},
+"won": true,
+"year": 2012
+}
+],
+"friends": [
+{
+"de": "Ashs Glurak",
+"en": "Ash’s Charizard"
+}
+],
+"who": {
+"de": "Ashs Ferkokel",
+"en": "Ash’s Pignite"
+}
+},
+"5": {
+"as": "6"
+},
+"500": {
+"fights": [
+{
+"episode": {
+"de": "Der Rivale darf nicht gewinnen!",
+"en": "Mission: Defeat Your Rival!"
+},
+"foe": {
+"de": "Carstens Admurai",
+"en": "Cameron’s Samurott"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Kamilla, die elektrisierende Arenaleiterin!",
+"en": "Enter Elesa, Electrifying Gym Leader!"
+},
+"foe": {
+"de": "Kamillas Zebritz",
+"en": "Elesa’s Zebstrika"
+},
+"won": false,
+"year": 2011
+},
+{
+"episode": {
+"de": "Wer gewinnt die Explodon-Krone?",
+"en": "Commanding the Clubsplosion Crown!"
+},
+"foe": {
+"de": "Stefans Karadonis",
+"en": "Stephan’s Sawk"
+},
+"won": false,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Bells Flambirex",
+"en": "Bianca’s Emboar"
+}
+},
+"501": {
+"fights": [
+{
+"episode": {
+"de": "Keine Wahl, aber dreifache Qual!",
+"en": "Triple Leaders, Team Threats!"
+},
+"foe": {
+"de": "Bennys Vegimak",
+"en": "Cilan’s Pansage"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Ein Kampf mit Erkenntnissen!",
+"en": "Ash and Trip's Third Battle!"
+},
+"foe": {
+"de": "Diaz’ Praktibalk",
+"en": "Trip’s Timburr"
+},
+"won": true,
+"year": 2011
+},
+{
+"episode": {
+"de": "Zwei Rivalen im Pokémon-Kampfklub!",
+"en": "A Rival Battle for Club Champ!"
+},
+"foe": {
+"de": "Diaz’ Navitaub",
+"en": "Trip’s Tranquill"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Ottaro",
+"en": "Ash’s Oshawott"
+}
+},
+"502": {
+"as": "503"
+},
+"503": {
+"fights": [
+{
+"episode": {
+"de": "Auf nach Abidaya City!",
+"en": "The Road to Humilau!"
+},
+"foe": {
+"de": "Bensons Mantax",
+"en": "Marlon’s Mantine"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Der Rivale darf nicht gewinnen!",
+"en": "Mission: Defeat Your Rival!"
+},
+"foe": {
+"de": "Bells Cavalanzas",
+"en": "Bianca’s Escavalier"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Der Rivale darf nicht gewinnen!",
+"en": "Mission: Defeat Your Rival!"
+},
+"foe": {
+"de": "Bells Flambirex",
+"en": "Bianca’s Emboar"
+},
+"won": false,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Carstens Admurai",
+"en": "Cameron’s Samurott"
+}
+},
+"509": {
+"as": "510"
+},
+"510": {
+"fights": [
+{
+"episode": {
+"de": "Gute Strategie ist Gold wert!",
+"en": "Strong Strategy Steals the Show!"
+},
+"foe": {
+"de": "Ashs Rabigator",
+"en": "Ash’s Krookodile"
+},
+"won": false,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Stefans Kleoparda",
+"en": "Stephan’s Liepard"
+}
+},
+"511": {
+"fights": [
+{
+"episode": {
+"de": "Emolgas neuer Voltwechsel!",
+"en": "Emolga and the New Volt Switch!"
+},
+"foe": {
+"de": "Bells Picochilla",
+"en": "Bianca’s Minccino"
+},
+"won": true,
+"year": 2011
+},
+{
+"episode": {
+"de": "Keine Wahl, aber dreifache Qual!",
+"en": "Triple Leaders, Team Threats!"
+},
+"foe": {
+"de": "Ashs Ottaro",
+"en": "Ash’s Oshawott"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [
+{
+"de": "Bennys Castellith",
+"en": "Cilan’s Crustle"
+}
+],
+"who": {
+"de": "Bennys Vegimak",
+"en": "Cilan’s Pansage"
+}
+},
+"513": {
+"fights": [
+{
+"episode": {
+"de": "Keine Wahl, aber dreifache Qual!",
+"en": "Triple Leaders, Team Threats!"
+},
+"foe": {
+"de": "Ashs Floink",
+"en": "Ash’s Tepig"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Maiks Grillmak",
+"en": "Chili’s Pansear"
+}
+},
+"519": {
+"as": "521"
+},
+"52": {
+"fights": [
+{
+"episode": {
+"de": "Kampf um Togepi",
+"en": "Who Gets to Keep Togepi?"
+},
+"foe": {
+"de": "Rockos Onix",
+"en": "Brock’s Onix"
+},
+"won": true,
+"year": 1998
+},
+{
+"episode": {
+"de": "Auf den letzten Drücker!",
+"en": "Saving the World from Ruins!"
+},
+"foe": {
+"de": "Mars’ Shnurgarst",
+"en": "Mars’ Purugly"
+},
+"won": false,
+"year": 2009
+}
+],
+"friends": [],
+"who": {
+"de": "Team Rockets Mauzi",
+"en": "Team Rocket’s Meowth"
+}
+},
+"520": {
+"fights": [
+{
+"episode": {
+"de": "Zwei Rivalen im Pokémon-Kampfklub!",
+"en": "A Rival Battle for Club Champ!"
+},
+"foe": {
+"de": "Ashs Ottaro",
+"en": "Ash’s Oshawott"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Zwei Rivalen im Pokémon-Kampfklub!",
+"en": "A Rival Battle for Club Champ!"
+},
+"foe": {
+"de": "Ashs Floink",
+"en": "Ash’s Tepig"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Zwei Rivalen im Pokémon-Kampfklub!",
+"en": "A Rival Battle for Club Champ!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [],
+"who": {
+"de": "Diaz’ Navitaub",
+"en": "Trip’s Tranquill"
+}
+},
+"521": {
+"fights": [
+{
+"episode": {
+"de": "Ein Luftkampf mit Überraschungen!",
+"en": "An Amazing Aerial Battle!"
+},
+"foe": {
+"de": "Géraldines Swaroness",
+"en": "Skyla’s Swanna"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Ein Luftkampf mit Überraschungen!",
+"en": "An Amazing Aerial Battle!"
+},
+"foe": {
+"de": "Géraldines Fletiamo",
+"en": "Skyla’s Swoobat"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Zwei Rivalen im Pokémon-Kampfklub!",
+"en": "A Rival Battle for Club Champ!"
+},
+"foe": {
+"de": "Diaz’ Quabbel",
+"en": "Trip’s Frillish"
+},
+"won": false,
+"year": 2010
+}
+],
+"friends": [
+{
+"de": "Ashs Dragoran",
+"en": "Ash’s Dragonite"
+}
+],
+"who": {
+"de": "Ashs Fasasnob",
+"en": "Ash’s Unfezant"
+}
+},
+"522": {
+"as": "523"
+},
+"523": {
+"fights": [
+{
+"episode": {
+"de": "Benny gegen Diaz, Ash gegen Georgina!!",
+"en": "Cilan Versus Trip, Ash Versus Georgia!"
+},
+"foe": {
+"de": "Bells Picochilla",
+"en": "Bianca’s Minccino"
+},
+"won": true,
+"year": 2011
+}
+],
+"friends": [],
+"who": {
+"de": "Stefans Zebritz",
+"en": "Stephan’s Zebstrika"
+}
+},
+"524": {
+"as": "525"
+},
+"525": {
+"fights": [
+{
+"episode": {
+"de": "Der Kampf gegen den König der Minen!",
+"en": "Battling the King of the Mines!"
+},
+"foe": {
+"de": "Turners Stalobor",
+"en": "Clay’s Excadrill"
+},
+"won": true,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Sedimantur",
+"en": "Ash’s Boldore"
+}
+},
+"529": {
+"as": "530"
+},
+"53": {
+"fights": [
+{
+"episode": {
+"de": "Meloetta und der Unterwassertempel!",
+"en": "Meloetta and the Undersea Temple!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": true,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Giovannis Snobilikat",
+"en": "Giovanni’s Persian"
+}
+},
+"530": {
+"fights": [
+{
+"episode": {
+"de": "Der feurige Weg zum Meistertitel!",
+"en": "The Fiery Road to Mastership!"
+},
+"foe": {
+"de": "Cynthias Gastrodon",
+"en": "Cynthia’s Gastrodon"
+},
+"won": true,
+"year": 2022
+},
+{
+"episode": {
+"de": "Ein Stalobor hat auch Gefühle...!",
+"en": "Iris and Excadrill Against the Dragon Buster!"
+},
+"foe": {
+"de": "Lysanders Maxax",
+"en": "Drayden’s Haxorus"
+},
+"won": false,
+"year": 2011
+},
+{
+"episode": {
+"de": "Ein Stalobor hat auch Gefühle...!",
+"en": "Iris and Excadrill Against the Dragon Buster!"
+},
+"foe": {
+"de": "Georginas Siberio",
+"en": "Georgia’s Beartic"
+},
+"won": false,
+"year": 2011
+}
+],
+"friends": [],
+"who": {
+"de": "Lilias Stalobor",
+"en": "Iris’ Excadrill"
+}
+},
+"532": {
+"as": "534"
+},
+"533": {
+"as": "534"
+},
+"534": {
+"fights": [
+{
+"episode": {
+"de": "Ein Kampf mit Erkenntnissen!",
+"en": "Ash and Trip's Third Battle!"
+},
+"foe": {
+"de": "Ashs Ottaro",
+"en": "Ash’s Oshawott"
+},
+"won": false,
+"year": 2011
+},
+{
+"episode": {
+"de": "Benny gegen Diaz, Ash gegen Georgina!!",
+"en": "Cilan Versus Trip, Ash Versus Georgia!"
+},
+"foe": {
+"de": "Bennys Lithomith",
+"en": "Cilan’s Dwebble"
+},
+"won": false,
+"year": 2011
+}
+],
+"friends": [],
+"who": {
+"de": "Diaz’ Meistagrif",
+"en": "Trip’s Conkeldurr"
+}
+},
+"535": {
+"as": "536"
+},
+"536": {
+"fights": [
+{
+"episode": {
+"de": "Ein brillanter Kampf in der Rayono City-Arena!",
+"en": "Dazzling the Nimbasa Gym!"
+},
+"foe": {
+"de": "Kamillas Zebritz",
+"en": "Elesa’s Zebstrika"
+},
+"won": true,
+"year": 2011
+}
+],
+"friends": [
+{
+"de": "Bennys Flunschlik",
+"en": "Cilan’s Stunfisk"
+}
+],
+"who": {
+"de": "Ashs Mebrana",
+"en": "Ash’s Palpitoad"
+}
+},
+"539": {
+"fights": [
+{
+"episode": {
+"de": "Die Spannung steigt beim Explodon-Turnier!",
+"en": "A Clubsplosion of Excitement!"
+},
+"foe": {
+"de": "Bennys Vegimak",
+"en": "Cilan’s Pansage"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Wer gewinnt die Explodon-Krone?",
+"en": "Commanding the Clubsplosion Crown!"
+},
+"foe": {
+"de": "Bells Flambirex",
+"en": "Bianca’s Emboar"
+},
+"won": true,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Stefans Karadonis",
+"en": "Stephan’s Sawk"
+}
+},
+"54": {
+"fights": [
+{
+"episode": {
+"de": "Das Prinzessinnenfest",
+"en": "Princess vs. Princess"
+},
+"foe": {
+"de": "Jessies Schlurp",
+"en": "Jessie’s Lickitung"
+},
+"won": true,
+"year": 1998
+},
+{
+"episode": {
+"de": "Gute Freunde – heiße Rivalen!",
+"en": "The Perfect Match!"
+},
+"foe": {
+"de": "Ashs Kingler",
+"en": "Ash’s Kingler"
+},
+"won": true,
+"year": 2001
+}
+],
+"friends": [],
+"who": {
+"de": "Mistys Enton",
+"en": "Misty’s Psyduck"
+}
+},
+"540": {
+"as": "542"
+},
+"541": {
+"as": "542"
+},
+"542": {
+"fights": [
+{
+"episode": {
+"de": "Ein gut gewürzter Arenakampf!",
+"en": "Battling for the Love of Bug-Types!"
+},
+"foe": {
+"de": "Arties Rollum",
+"en": "Burgh’s Whirlipede"
+},
+"won": true,
+"year": 2011
+}
+],
+"friends": [
+{
+"de": "Ashs Skorgro",
+"en": "Ash’s Gliscor"
+},
+{
+"de": "Ashs Noctuh",
+"en": "Ash’s Noctowl"
+}
+],
+"who": {
+"de": "Ashs Matrifol",
+"en": "Ash’s Leavanny"
+}
+},
+"551": {
+"as": "553"
+},
+"552": {
+"as": "553"
+},
+"553": {
+"fights": [
+{
+"episode": {
+"de": "Dragoran macht, was es will!",
+"en": "Battling Authority Once Again!"
+},
+"foe": {
+"de": "Lilias Dragoran",
+"en": "Iris’ Dragonite"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Vorsicht: Der Kampf wird rutschig!",
+"en": "Caution: Icy Battle Conditions!"
+},
+"foe": {
+"de": "Sandros Siberio",
+"en": "Brycen’s Beartic"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Gute Strategie ist Gold wert!",
+"en": "Strong Strategy Steals the Show!"
+},
+"foe": {
+"de": "Stefans Kleoparda",
+"en": "Stephan’s Liepard"
+},
+"won": true,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Rabigator",
+"en": "Ash’s Krookodile"
+}
+},
+"557": {
+"as": "558"
+},
+"558": {
+"fights": [
+{
+"episode": {
+"de": "Kenner gegen Kenner!",
+"en": "A Connoisseur's Revenge!"
+},
+"foe": {
+"de": "Traminas Zwottronin",
+"en": "Burgundy’s Dewott"
+},
+"won": true,
+"year": 2011
+},
+{
+"episode": {
+"de": "Benny gegen Diaz, Ash gegen Georgina!!",
+"en": "Cilan Versus Trip, Ash Versus Georgia!"
+},
+"foe": {
+"de": "Diaz’ Strepoli",
+"en": "Trip’s Gurdurr"
+},
+"won": true,
+"year": 2011
+}
+],
+"friends": [
+{
+"de": "Bennys Vegimak",
+"en": "Cilan’s Pansage"
+}
+],
+"who": {
+"de": "Bennys Castellith",
+"en": "Cilan’s Crustle"
+}
+},
+"559": {
+"fights": [
+{
+"episode": {
+"de": "Vorsicht: Der Kampf wird rutschig!",
+"en": "Caution: Icy Battle Conditions!"
+},
+"foe": {
+"de": "Sandros Gelatroppo",
+"en": "Brycen’s Vanillish"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Pikachu und das Piccolente-Trio!",
+"en": "Dancing with the Ducklett Trio!"
+},
+"foe": {
+"de": "Lilias Milza",
+"en": "Iris’ Axew"
+},
+"won": false,
+"year": 2011
+}
+],
+"friends": [
+{
+"de": "Lilias Milza",
+"en": "Iris’ Axew"
+},
+{
+"de": "Ashs Chelterrar",
+"en": "Ash’s Torterra"
+}
+],
+"who": {
+"de": "Ashs Zurrokex",
+"en": "Ash’s Scraggy"
+}
+},
+"572": {
+"fights": [
+{
+"episode": {
+"de": "Picochilla – ein niedlicher Putzteufel!",
+"en": "Minccino – Neat and Tidy!"
+},
+"foe": {
+"de": "Bells Ferkokel",
+"en": "Bianca’s Pignite"
+},
+"won": true,
+"year": 2010
+},
+{
+"episode": {
+"de": "Emolgas neuer Voltwechsel!",
+"en": "Emolga and the New Volt Switch!"
+},
+"foe": {
+"de": "Bennys Vegimak",
+"en": "Cilan’s Pansage"
+},
+"won": false,
+"year": 2011
+},
+{
+"episode": {
+"de": "Benny gegen Diaz, Ash gegen Georgina!!",
+"en": "Cilan Versus Trip, Ash Versus Georgia!"
+},
+"foe": {
+"de": "Stefans Zebritz",
+"en": "Stephan’s Zebstrika"
+},
+"won": false,
+"year": 2011
+}
+],
+"friends": [],
+"who": {
+"de": "Bells Picochilla",
+"en": "Bianca’s Minccino"
+}
+},
+"58": {
+"as": "59"
+},
+"588": {
+"as": "589"
+},
+"589": {
+"fights": [
+{
+"episode": {
+"de": "Der Rivale darf nicht gewinnen!",
+"en": "Mission: Defeat Your Rival!"
+},
+"foe": {
+"de": "Carstens Admurai",
+"en": "Cameron’s Samurott"
+},
+"won": false,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Bells Cavalanzas",
+"en": "Bianca’s Escavalier"
+}
+},
+"59": {
+"fights": [
+{
+"episode": {
+"de": "Der Kampf um den Erdorden",
+"en": "The Battle of the Badge"
+},
+"foe": {
+"de": "Giovannis Mewtu",
+"en": "Giovanni’s Mewtwo"
+},
+"won": false,
+"year": 1998
+}
+],
+"friends": [],
+"who": {
+"de": "Garys Arkani",
+"en": "Gary’s Arcanine"
+}
+},
+"590": {
+"as": "591"
+},
+"591": {
+"fights": [
+{
+"episode": {
+"de": "Neue Orte... bekannte Gesichter!",
+"en": "New Places... Familiar Faces!"
+},
+"foe": {
+"de": "Ashs Fasasnob",
+"en": "Ash’s Unfezant"
+},
+"won": false,
+"year": 2013
+}
+],
+"friends": [],
+"who": {
+"de": "James’ Hutsassa",
+"en": "James’ Amoonguss"
+}
+},
+"592": {
+"fights": [
+{
+"episode": {
+"de": "Neue Orte... bekannte Gesichter!",
+"en": "New Places... Familiar Faces!"
+},
+"foe": {
+"de": "Ashs Fasasnob",
+"en": "Ash’s Unfezant"
+},
+"won": false,
+"year": 2013
+}
+],
+"friends": [],
+"who": {
+"de": "Jessies Quabbel",
+"en": "Jessie’s Frillish"
+}
+},
+"597": {
+"as": "598"
+},
+"598": {
+"fights": [
+{
+"episode": {
+"de": "Auf nach Abidaya City!",
+"en": "The Road to Humilau!"
+},
+"foe": {
+"de": "Bensons Apoquallyp",
+"en": "Marlon’s Jellicent"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Auf nach Abidaya City!",
+"en": "The Road to Humilau!"
+},
+"foe": {
+"de": "Bensons Mantax",
+"en": "Marlon’s Mantine"
+},
+"won": false,
+"year": 2012
+},
+{
+"episode": {
+"de": "Die Geheimwaffe von Carsten!",
+"en": "Cameron's Secret Weapon!"
+},
+"foe": {
+"de": "Ashs Ferkokel",
+"en": "Ash’s Pignite"
+},
+"won": false,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Carstens Tentantel",
+"en": "Cameron’s Ferrothorn"
+}
+},
+"6": {
+"fights": [
+{
+"episode": {
+"de": "Panik im Vulkan",
+"en": "Volcanic Panic"
+},
+"foe": {
+"de": "Pyros Magmar",
+"en": "Blaine’s Magmar"
+},
+"won": true,
+"year": 1998
+},
+{
+"episode": {
+"de": "Möge der Bessere gewinnen!",
+"en": "Friend and Foe Alike"
+},
+"foe": {
+"de": "Richies Glumanda",
+"en": "Ritchie’s Charmander"
+},
+"won": true,
+"year": 1999
+},
+{
+"episode": {
+"de": "Willkommen im Dream Team!",
+"en": "Charizard Chills"
+},
+"foe": {
+"de": "Tads Quappo",
+"en": "Tad’s Poliwrath"
+},
+"won": true,
+"year": 1999
+},
+{
+"episode": {
+"de": "In der Höhle des Drachen",
+"en": "Enter the Dragonite"
+},
+"foe": {
+"de": "Drakes Elektek",
+"en": "Drake’s Electabuzz"
+},
+"won": true,
+"year": 1999
+},
+{
+"episode": {
+"de": "In der Hitze des Gefechts",
+"en": "Can't Beat the Heat!"
+},
+"foe": {
+"de": "Garys Turtok",
+"en": "Gary’s Blastoise"
+},
+"won": true,
+"year": 2002
+},
+{
+"episode": {
+"de": "In der Höhle des Drachen",
+"en": "Enter the Dragonite"
+},
+"foe": {
+"de": "Drakes Dragoran",
+"en": "Drake’s Dragonite"
+},
+"won": false,
+"year": 1999
+}
+],
+"friends": [
+{
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+{
+"de": "Traceys Sichlor",
+"en": "Tracey’s Scyther"
+},
+{
+"de": "Ashs Bisasam",
+"en": "Ash’s Bulbasaur"
+},
+{
+"de": "Ashs Schiggy",
+"en": "Ash’s Squirtle"
+}
+],
+"who": {
+"de": "Ashs Glurak",
+"en": "Ash’s Charizard"
+}
+},
+"60": {
+"as": "186"
+},
+"61": {
+"as": "186"
+},
+"610": {
+"as": "612"
+},
+"611": {
+"as": "612"
+},
+"612": {
+"fights": [
+{
+"episode": {
+"de": "Pikachu und das Piccolente-Trio!",
+"en": "Dancing with the Ducklett Trio!"
+},
+"foe": {
+"de": "Ashs Zurrokex",
+"en": "Ash’s Scraggy"
+},
+"won": true,
+"year": 2011
+},
+{
+"episode": {
+"de": "Ein Stalobor hat auch Gefühle...!",
+"en": "Iris and Excadrill Against the Dragon Buster!"
+},
+"foe": {
+"de": "Georginas Siberio",
+"en": "Georgia’s Beartic"
+},
+"won": false,
+"year": 2011
+}
+],
+"friends": [
+{
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+{
+"de": "Ashs Zurrokex",
+"en": "Ash’s Scraggy"
+}
+],
+"who": {
+"de": "Lilias Maxax",
+"en": "Iris’ Haxorus"
+}
+},
+"613": {
+"as": "614"
+},
+"614": {
+"fights": [
+{
+"episode": {
+"de": "Ein Stalobor hat auch Gefühle...!",
+"en": "Iris and Excadrill Against the Dragon Buster!"
+},
+"foe": {
+"de": "Lilias Stalobor",
+"en": "Iris’ Excadrill"
+},
+"won": true,
+"year": 2011
+}
+],
+"friends": [],
+"who": {
+"de": "Georginas Siberio",
+"en": "Georgia’s Beartic"
+}
+},
+"618": {
+"fights": [],
+"friends": [
+{
+"de": "Ashs Mebrana",
+"en": "Ash’s Palpitoad"
+}
+],
+"who": {
+"de": "Bennys Flunschlik",
+"en": "Cilan’s Stunfisk"
+}
+},
+"624": {
+"as": "625"
+},
+"625": {
+"fights": [
+{
+"episode": {
+"de": "Die Suche nach dem Klub-Besten!",
+"en": "Search for the Clubultimate!"
+},
+"foe": {
+"de": "Shardrago",
+"en": "Druddigon"
+},
+"won": true,
+"year": 2012
+},
+{
+"episode": {
+"de": "Die Spannung steigt beim Explodon-Turnier!",
+"en": "A Clubsplosion of Excitement!"
+},
+"foe": {
+"de": "Bells Flambirex",
+"en": "Bianca’s Emboar"
+},
+"won": false,
+"year": 2012
+}
+],
+"friends": [],
+"who": {
+"de": "Georginas Caesurio",
+"en": "Georgia’s Bisharp"
+}
+},
+"656": {
+"as": "658"
+},
+"657": {
+"as": "658"
+},
+"658": {
+"fights": [
+{
+"episode": {
+"de": "Bezwinge die Wand!",
+"en": "Climbing the Walls!"
+},
+"foe": {
+"de": "Linos Onix",
+"en": "Grant’s Onix"
+},
+"won": true,
+"year": 2014
+},
+{
+"episode": {
+"de": "Es grünt so grün...",
+"en": "The Green, Green Grass Types of Home!"
+},
+"foe": {
+"de": "Amaros Chevrumm",
+"en": "Ramos’ Gogoat"
+},
+"won": true,
+"year": 2015
+}
+],
+"friends": [
+{
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+{
+"de": "Ashs Fiaro",
+"en": "Ash’s Talonflame"
+}
+],
+"who": {
+"de": "Ashs Quajutsu",
+"en": "Ash’s Greninja"
+}
+},
+"661": {
+"as": "663"
+},
+"662": {
+"as": "663"
+},
+"663": {
+"fights": [
+{
+"episode": {
+"de": "Ein stürmischer Nouvaria-Arenakampf!",
+"en": "A Blustery Santalune Gym Battle!"
+},
+"foe": {
+"de": "Violas Gehweiher",
+"en": "Viola’s Surskit"
+},
+"won": true,
+"year": 2013
+},
+{
+"episode": {
+"de": "Kämpfe am Himmel!",
+"en": "Battles in the Sky!"
+},
+"foe": {
+"de": "Fiaro",
+"en": "Talonflame"
+},
+"won": true,
+"year": 2014
+}
+],
+"friends": [
+{
+"de": "Ashs Quajutsu",
+"en": "Ash’s Greninja"
+}
+],
+"who": {
+"de": "Ashs Fiaro",
+"en": "Ash’s Talonflame"
+}
+},
+"69": {
+"as": "71"
+},
+"7": {
+"fights": [
+{
+"episode": {
+"de": "Romantisches Insel-Abenteuer",
+"en": "Misty Meets Her Match"
+},
+"foe": {
+"de": "Mistys Starmie",
+"en": "Misty’s Starmie"
+},
+"won": true,
+"year": 1999
+},
+{
+"episode": {
+"de": "Der Rätselmeister",
+"en": "Riddle Me This"
+},
+"foe": {
+"de": "Pyros Vulnona",
+"en": "Blaine’s Ninetales"
+},
+"won": false,
+"year": 1998
+}
+],
+"friends": [
+{
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+{
+"de": "Ashs Bisasam",
+"en": "Ash’s Bulbasaur"
+}
+],
+"who": {
+"de": "Ashs Schiggy",
+"en": "Ash’s Squirtle"
+}
+},
+"70": {
+"as": "71"
+},
+"701": {
+"fights": [
+{
+"episode": {
+"de": "Ein neuer Rivale!",
+"en": "Rivals: Today and Tomorrow!"
+},
+"foe": {
+"de": "Sawyers Sabbaione",
+"en": "Sawyer’s Slurpuff"
+},
+"won": true,
+"year": 2015
+}
+],
+"friends": [
+{
+"de": "Ashs UHaFnir",
+"en": "Ash’s Noivern"
+}
+],
+"who": {
+"de": "Ashs Resladero",
+"en": "Ash’s Hawlucha"
+}
+},
+"702": {
+"fights": [],
+"friends": [
+{
+"de": "Ashs Viscogon",
+"en": "Ash’s Goodra"
+}
+],
+"who": {
+"de": "Heurekas Dedenne",
+"en": "Bonnie’s Dedenne"
+}
+},
+"704": {
+"as": "706"
+},
+"705": {
+"as": "706"
+},
+"706": {
+"fights": [],
+"friends": [
+{
+"de": "Heurekas Dedenne",
+"en": "Bonnie’s Dedenne"
+}
+],
+"who": {
+"de": "Ashs Viscogon",
+"en": "Ash’s Goodra"
+}
+},
+"71": {
+"fights": [
+{
+"episode": {
+"de": "Stachelsporen-Chaos",
+"en": "The Stun Spore Detour"
+},
+"foe": {
+"de": "Mistys Goldini",
+"en": "Misty’s Goldeen"
+},
+"won": true,
+"year": 1999
+},
+{
+"episode": {
+"de": "Tea Time",
+"en": "Trouble's Brewing"
+},
+"foe": {
+"de": "Sakuras Evoli",
+"en": "Sakura’s Eevee"
+},
+"won": true,
+"year": 2001
+},
+{
+"episode": {
+"de": "Das Pflanzen-Pokémon-Turnier",
+"en": "The Grass Route"
+},
+"foe": {
+"de": "Hubelupf",
+"en": "Skiploom"
+},
+"won": false,
+"year": 2000
+}
+],
+"friends": [],
+"who": {
+"de": "James’ Sarzenia",
+"en": "James’ Victreebel"
+}
+},
+"714": {
+"as": "715"
+},
+"715": {
+"fights": [],
+"friends": [
+{
+"de": "Ashs Resladero",
+"en": "Ash’s Hawlucha"
+}
+],
+"who": {
+"de": "Ashs UHaFnir",
+"en": "Ash’s Noivern"
+}
+},
+"722": {
+"fights": [],
+"friends": [
+{
+"de": "Ashs Melmetal",
+"en": "Ash’s Melmetal"
+}
+],
+"who": {
+"de": "Ashs Bauz",
+"en": "Ash’s Rowlet"
+}
+},
+"728": {
+"as": "730"
+},
+"729": {
+"as": "730"
+},
+"730": {
+"fights": [
+{
+"episode": {
+"de": "Beste Freunde, beste Gegner!",
+"en": "Battling Besties!"
+},
+"foe": {
+"de": "Mahos Fruyal",
+"en": "Mallow’s Tsareena"
+},
+"won": true,
+"year": 2019
+}
+],
+"friends": [],
+"who": {
+"de": "Tracys Primarene",
+"en": "Lana’s Primarina"
+}
+},
+"74": {
+"fights": [
+{
+"episode": {
+"de": "Showdown in Marmoria City",
+"en": "Showdown in Pewter City"
+},
+"foe": {
+"de": "Ashs Tauboga",
+"en": "Ash’s Pidgeotto"
+},
+"won": true,
+"year": 1997
+}
+],
+"friends": [],
+"who": {
+"de": "Rockos Kleinstein",
+"en": "Brock’s Geodude"
+}
+},
+"761": {
+"as": "763"
+},
+"762": {
+"as": "763"
+},
+"763": {
+"fights": [
+{
+"episode": {
+"de": "Beste Freunde, beste Gegner!",
+"en": "Battling Besties!"
+},
+"foe": {
+"de": "Tracys Primarene",
+"en": "Lana’s Primarina"
+},
+"won": false,
+"year": 2019
+}
+],
+"friends": [],
+"who": {
+"de": "Mahos Fruyal",
+"en": "Mallow’s Tsareena"
+}
+},
+"772": {
+"as": "773"
+},
+"773": {
+"fights": [
+{
+"episode": {
+"de": "Eine Familienangelegenheit!",
+"en": "Family Determination!"
+},
+"foe": {
+"de": "Fabians Grandiras",
+"en": "Faba’s Kommo-o"
+},
+"won": true,
+"year": 2017
+},
+{
+"episode": {
+"de": "Wütende Kämpfe!",
+"en": "Getting Down to the Ire!"
+},
+"foe": {
+"de": "Kiawes Tortunator",
+"en": "Kiawe’s Turtonator"
+},
+"won": true,
+"year": 2019
+},
+{
+"episode": {
+"de": "Rivalen bis zum Schluss!",
+"en": "Final Rivals!"
+},
+"foe": {
+"de": "Ashs Melmetal",
+"en": "Ash’s Melmetal"
+},
+"won": true,
+"year": 2019
+},
+{
+"episode": {
+"de": "Rivalen bis zum Schluss!",
+"en": "Final Rivals!"
+},
+"foe": {
+"de": "Ashs Pikachu",
+"en": "Ash’s Pikachu"
+},
+"won": false,
+"year": 2019
+}
+],
+"friends": [],
+"who": {
+"de": "Gladios Amigento",
+"en": "Gladion’s Silvally"
+}
+},
+"776": {
+"fights": [
+{
+"episode": {
+"de": "Wütende Kämpfe!",
+"en": "Getting Down to the Ire!"
+},
+"foe": {
+"de": "Gladios Amigento",
+"en": "Gladion’s Silvally"
+},
+"won": false,
+"year": 2019
+}
+],
+"friends": [],
+"who": {
+"de": "Kiawes Tortunator",
+"en": "Kiawe’s Turtonator"
+}
+},
+"8": {
+"fights": [
+{
+"episode": {
+"de": "Schiggy, der riesen Power-Zwerg!",
+"en": "A Hurdle for Squirtle"
+},
+"foe": {
+"de": "Harleys Ariados",
+"en": "Harley’s Ariados"
+},
+"won": true,
+"year": 2005
+}
+],
+"friends": [],
+"who": {
+"de": "Maikes Schillok",
+"en": "May’s Wartortle"
+}
+},
+"808": {
+"as": "809"
+},
+"809": {
+"fights": [],
+"friends": [
+{
+"de": "Ashs Bauz",
+"en": "Ash’s Rowlet"
+}
+],
+"who": {
+"de": "Ashs Melmetal",
+"en": "Ash’s Melmetal"
+}
+},
+"813": {
+"as": "815"
+},
+"814": {
+"as": "815"
+},
+"815": {
+"fights": [],
+"friends": [
+{
+"de": "Kleptifux",
+"en": "Nickit"
+}
+],
+"who": {
+"de": "Gohs Liberlo",
+"en": "Goh’s Cinderace"
+}
+},
+"83": {
+"as": "865"
+},
+"865": {
+"fights": [
+{
+"episode": {
+"de": "Die richtige Strategie katapultiert uns in die Zukunft!",
+"en": "The Future is Now, Thanks to Strategy!"
+},
+"foe": {
+"de": "Citros Grebbit",
+"en": "Clemont’s Diggersby"
+},
+"won": true,
+"year": 2022
+},
+{
+"episode": {
+"de": "Wagemut: Ein strategischer Teil des Kämpfens!",
+"en": "Valor: A Strategic Part of Battling!"
+},
+"foe": {
+"de": "Cynthias Milotic",
+"en": "Cynthia’s Milotic"
+},
+"won": true,
+"year": 2022
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Lauchzelot",
+"en": "Ash’s Sirfetch’d"
+}
+},
+"882": {
+"fights": [
+{
+"episode": {
+"de": "Kampf der Drachen-Pokémon!",
+"en": "Thrash of the Titans!"
+},
+"foe": {
+"de": "Lilias Dragoran",
+"en": "Iris’ Dragonite"
+},
+"won": true,
+"year": 2021
+},
+{
+"episode": {
+"de": "Wagemut: Ein strategischer Teil des Kämpfens!",
+"en": "Valor: A Strategic Part of Battling!"
+},
+"foe": {
+"de": "Cynthias Roserade",
+"en": "Cynthia’s Roserade"
+},
+"won": true,
+"year": 2022
+},
+{
+"episode": {
+"de": "Kampf der Drachen-Pokémon!",
+"en": "Thrash of the Titans!"
+},
+"foe": {
+"de": "Lilias Maxax",
+"en": "Iris’ Haxorus"
+},
+"won": false,
+"year": 2021
+}
+],
+"friends": [
+{
+"de": "Ashs Firnontor",
+"en": "Ash’s Glalie"
+}
+],
+"who": {
+"de": "Ashs Pescragon",
+"en": "Ash’s Dracovish"
+}
+},
+"9": {
+"fights": [
+{
+"episode": {
+"de": "In der Hitze des Gefechts",
+"en": "Can't Beat the Heat!"
+},
+"foe": {
+"de": "Ashs Lorblatt",
+"en": "Ash’s Bayleef"
+},
+"won": true,
+"year": 2002
+},
+{
+"episode": {
+"de": "In der Hitze des Gefechts",
+"en": "Can't Beat the Heat!"
+},
+"foe": {
+"de": "Ashs Skaraborn",
+"en": "Ash’s Heracross"
+},
+"won": true,
+"year": 2002
+},
+{
+"episode": {
+"de": "In der Hitze des Gefechts",
+"en": "Can't Beat the Heat!"
+},
+"foe": {
+"de": "Ashs Glurak",
+"en": "Ash’s Charizard"
+},
+"won": false,
+"year": 2002
+}
+],
+"friends": [],
+"who": {
+"de": "Garys Turtok",
+"en": "Gary’s Blastoise"
+}
+},
+"92": {
+"as": "94"
+},
+"93": {
+"as": "94"
+},
+"94": {
+"fights": [
+{
+"episode": {
+"de": "Endstation Krönung!",
+"en": "Destination: Coronation!"
+},
+"foe": {
+"de": "Raichu",
+"en": "Raichu"
+},
+"won": true,
+"year": 2020
+},
+{
+"episode": {
+"de": "Kampf um Platz acht!",
+"en": "Aim For The Eight!"
+},
+"foe": {
+"de": "Libelldra",
+"en": "Flygon"
+},
+"won": true,
+"year": 2022
+}
+],
+"friends": [],
+"who": {
+"de": "Ashs Gengar",
+"en": "Ash’s Gengar"
+}
+},
+"98": {
+"as": "99"
+},
+"99": {
+"fights": [
+{
+"episode": {
+"de": "Feuer und Eis",
+"en": "Fire and Ice"
+},
+"foe": {
+"de": "Arkani",
+"en": "Arcanine"
+},
+"won": false,
+"year": 1998
+},
+{
+"episode": {
+"de": "Gute Freunde – heiße Rivalen!",
+"en": "The Perfect Match!"
+},
+"foe": {
+"de": "Mistys Enton",
+"en": "Misty’s Psyduck"
+},
+"won": false,
+"year": 2001
+}
+],
+"friends": [
+{
+"de": "Ashs Relaxo",
+"en": "Ash’s Snorlax"
+}
+],
+"who": {
+"de": "Ashs Kingler",
+"en": "Ash’s Kingler"
+}
+}
+}
