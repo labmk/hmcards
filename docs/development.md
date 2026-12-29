@@ -15,6 +15,15 @@ the folder `HMCARDS_MODELS` points to.
   `contract-check` and `mount-check`.
 - The accuracy of recognition is checked by hand with photos of real cards, kept outside the repository.
 
+## Languages
+
+The translation tables in `hmcards/i18n/` share the keys and placeholders in `en.json`. Web
+pages select a table using `Accept-Language`. Native views send language maps for titles,
+field labels, actions and filter labels. Action form inputs keep their English strings and
+existing schema for compatibility with older Android builds.
+
+Card facts held in English and German use English when the requested translation is unavailable.
+
 ## Fights and friends
 
 `tools/stories.txt` is the list, read off PokéWiki (CC BY-SA 3.0). `python3 tools/build_stories.py <cache folder>` turns it

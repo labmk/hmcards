@@ -43,7 +43,8 @@ def kind(species: dict | None, t) -> str | None:
     """'Mouse Pokémon · first seen in generation 1 · legendary'."""
     if not species or "genus" not in species:
         return None
-    says = [species["genus"][t.lang], t("kind.generation", n=species["generation"]) if species["generation"] else None,
+    genus = species["genus"]
+    says = [genus.get(t.lang, genus["en"]), t("kind.generation", n=species["generation"]) if species["generation"] else None,
             t("kind.legendary") if species["legendary"] else None, t("kind.mythical") if species["mythical"] else None]
     return " · ".join(x for x in says if x) or None
 
@@ -63,5 +64,6 @@ def series(species: dict | None, t) -> dict:
     got = story(species["id"]) if species else None
     if not got:
         return dict.fromkeys(SERIES)
-    fights = [t("fight.won" if f["won"] else "fight.lost", foe=f["foe"][t.lang], episode=f["episode"][t.lang], year=f["year"]) for f in got["fights"]]
-    return {"star": got["who"][t.lang], "fights": "\n".join(fights) or None, "friends": ", ".join(x[t.lang] for x in got["friends"]) or None}
+    lang = t.lang if t.lang in got["who"] else "en"
+    fights = [t("fight.won" if f["won"] else "fight.lost", foe=f["foe"][lang], episode=f["episode"][lang], year=f["year"]) for f in got["fights"]]
+    return {"star": got["who"][lang], "fights": "\n".join(fights) or None, "friends": ", ".join(x[lang] for x in got["friends"]) or None}
