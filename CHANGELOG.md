@@ -2,6 +2,10 @@
 
 One section per release, newest first.
 
+## Fictional collection in the README (0.03.7)
+
+- The README uses an invented card set, names and original artwork.
+
 ## Russian interface (0.03.6)
 
 - The web interface and translated labels in native views are available in Russian.

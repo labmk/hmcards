@@ -39,3 +39,9 @@ push to `main` also builds and publishes the image; it needs the Actions secret 
 
 Every change moves `VERSION` and adds a line to `CHANGELOG.md`. The kit's files are pinned in
 `vendor/hmkit/PIN` and never edited here.
+
+## README screenshot
+
+In the app's test environment, install Playwright and its Chromium. With HMKit checked out beside
+this repository, run `python3 ../hmkit/tools/readme_shot.py docs/fixtures/readme.py` to replace
+`docs/images/main.png` using the local English fixture.
