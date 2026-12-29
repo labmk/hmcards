@@ -80,17 +80,20 @@ def test_manage(client):
     assert "Card deleted" in post(client, f"/cards/{x}/delete").text
 
 
-@pytest.mark.parametrize("lang,word", [("de", "Karten"), ("en", "Cards"), ("fr", "Cards")])
-def test_languages(client, lang, word):
+@pytest.mark.parametrize("lang,locale,word", [("de", "de", "Karten"), ("en", "en", "Cards"),
+                                             ("ru-RU", "ru", "Карты"), ("fr", "en", "Cards")])
+def test_languages(client, lang, locale, word):
     r = client.get("/", headers=auth(lang=lang))
+    assert f'<html lang="{locale}">' in r.text
     assert f">{word}</a>" in r.text and r.headers["vary"] == "Accept-Language"
 
 
-def test_the_tables_match():
+@pytest.mark.parametrize("lang", ["de", "ru"])
+def test_the_tables_match(lang):
     t = i18n.tables()
-    assert set(t["de"]) == set(t["en"])
+    assert set(t[lang]) == set(t["en"])
     for k, v in t["en"].items():
-        assert set(re.findall(r"\{(\w+)\}", v)) == set(re.findall(r"\{(\w+)\}", t["de"][k])), k
+        assert set(re.findall(r"\{(\w+)\}", v)) == set(re.findall(r"\{(\w+)\}", t[lang][k])), k
 
 
 def test_another_site_cannot_post(client):

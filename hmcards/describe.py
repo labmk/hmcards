@@ -52,6 +52,7 @@ def stages(species: dict | None, lang: str) -> str | None:
     """Its whole line, 'Sentret → Furret'; None for one that never evolves."""
     if not species or not (species["before"] or species["after"]):
         return None
+    lang = lang if lang in species["names"] else "en"
     line = [n[lang] for n in species["before"]] + [species["names"][lang]]
     after = " / ".join(n[lang] for n in species["after"][:8])
     return " → ".join(line + ([after] if after else []))
@@ -65,6 +66,7 @@ def number(v: float, lang: str) -> str:
 def text(detail: dict | None, species: dict | None, lang: str) -> str | None:
     """None when neither the card nor its species is known: nothing is made up."""
     de = lang == "de"
+    lang = "de" if de else "en"
     if detail and detail["category"] == "energy":
         return ENERGY[de]
     if detail and detail["category"] == "trainer":

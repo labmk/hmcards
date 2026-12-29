@@ -39,6 +39,19 @@ def test_app_settings_are_for_admins(client):
 def test_the_views_document(client):
     doc = client.get("/api/hm/views").json()
     assert not views_errors(doc)
+    entities = doc["entities"]
+    card = next(entity for entity in entities if entity["kind"] == "card")
+    labels = {field["key"]: field["label"]["ru"] for field in card["fields"]}
+    assert {key: labels[key] for key in ("language", "variant", "child")} == {
+        "language": "Язык", "variant": "Вариант", "child": "Коллекция",
+    }
+    assert card["list"]["filters"][0]["label"]["ru"] == "Коллекция"
+    assert all("ru" in entity["title"] for entity in entities)
+    assert all("ru" in field["label"] for entity in entities for field in entity["fields"])
+    assert all("ru" in action["label"] for entity in entities for action in entity.get("actions", []))
+    assert {item["label"] for entity in entities for action in entity.get("actions", [])
+            for item in action.get("form", [])} == {"Language", "Variant", "Collection", "Photo", "Place",
+                                                    "Number of copies"}
     keys = {e["kind"]: [f["key"] for f in e["fields"]] for e in doc["entities"]}
     for kind, path in (("card", "/api/hm/cards"), ("child", "/api/hm/items/child"), ("scan", "/api/hm/scans")):
         assert set(keys[kind]) >= {k for i in client.get(path).json()["items"] for k in i} - {"id"}

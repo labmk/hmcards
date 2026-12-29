@@ -9,6 +9,9 @@ read and that is not in a collection yet. When a photo does not work, see
 The app has two sections. **Cards** is what a child owns. **Scans** is what was photographed in the
 last day. The app opens on the collection that was open last.
 
+The web interface follows the browser's preferred language and is available in English,
+German and Russian.
+
 ## Scan a card
 
 1. Press the camera in the corner. Photograph the front of the card, or pick a photo you already

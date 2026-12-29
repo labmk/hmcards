@@ -2,6 +2,10 @@
 
 One section per release, newest first.
 
+## Russian interface (0.03.6)
+
+- The web interface and translated labels in native views are available in Russian.
+
 ## What others can do (0.03.5)
 
 - `CONTRIBUTING.md` says what anyone can do with the project and how a change gets in.

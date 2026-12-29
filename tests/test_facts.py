@@ -18,6 +18,9 @@ def test_a_card_names_attacks_fights_and_friends(client):
     assert c["star"] == "Ash’s Charizard" and FIGHT in c["fights"].split("\n")
     de = client.get(f"/api/hm/cards/{cid}", headers=auth(lang="de")).json()
     assert de["attacks"].startswith("Feuerwirbel: 100 Schaden") and "Gewonnen gegen Pyros Magmar" in de["fights"]
+    ru = client.get(f"/api/hm/cards/{cid}", headers=auth(lang="ru")).json()
+    assert ru["star"] == c["star"] and ru["description"] == c["description"]
+    assert "поколение 1" in ru["kind"] and "Победа над" in ru["fights"]
 
 
 def test_the_scan_page_tells_the_facts_before_the_value(client):
@@ -50,7 +53,7 @@ def test_facts_stored_before_attacks_were_asked_for_show_nothing():
     assert facts.kind({"id": 4, "names": {}}, t) is None and not any(facts.series(None, t).values())
 
 
-def test_every_story_reads_in_both_languages():
+def test_every_story_reads_in_each_interface_language():
     for dex in facts._stories():
         for lang in i18n.tables():
             got = facts.series({"id": int(dex)}, i18n.translator(lang))
