@@ -1,32 +1,26 @@
 # HMCards
 
-HMCards identifies Pokémon trading cards from a photo and keeps a collection for each child.
+**Identify Pokémon trading cards from photos and keep a separate collection for each child.**
 
-For each card it shows the name, set, language and variant, an approximate value, and a short
-description of the Pokémon in simple words.
-
-Everything runs on the family's own server under HMC. Photos, names and collections never leave it.
+Photograph a card, check the suggested set, language and variant, then confirm the match.
+HMCards tracks duplicate copies and estimates the collection’s value in euros. Photos and
+collections stay on your home server.
 
 ![HMCards, a child's collection: three cards with name, set, language, variant and approximate value](docs/images/main.png)
 
 The card pictures above are invented drawings.
 
-## What you get
+## Check a card
 
-- Up to three matches for a photo, to pick from; search by name or number when none is right.
-- Cards printed in English, German, Italian, French, Spanish, Portuguese and Japanese.
-- The approximate value in euros with its source and date, or "No price available".
-- A short description in German or English: type, height, weight, evolutions.
-- One collection per child, with counted copies and a total value.
-- Phone apps (HMobile, HMDroid) read the collections without a connection.
-- No ads, no purchases, no public profiles.
+- Choose from up to three matches or search by name or number.
+- Identify cards printed in English, German, Italian, French, Spanish, Portuguese or Japanese.
+- Check the price source and date. Cards without a quote show **No price available**.
+- Read a short Pokémon description in German or English and browse saved collections offline in the mobile apps.
 
 ## Install
 
-HMCards needs [HMC](https://github.com/labmk/HMC), a control panel for a small home server that
-installs, updates and backs up apps like this one. In HMC open the **App Store**, choose
-**HMCards** and press **Install**. The card list is fetched on the first start, which takes a few
-minutes.
+In the [HMC](https://github.com/labmk/HMC) **App Store**, select **HMCards** and press **Install**.
+Allow a few minutes for the initial card list download.
 
 ## Limits
 
