@@ -2,6 +2,10 @@
 
 One section per release, newest first.
 
+## Documentation (0.03.8)
+
+- Identify cards from photos and interpret estimated prices.
+
 ## Fictional collection in the README (0.03.7)
 
 - The README uses an invented card set, names and original artwork.
