@@ -1,4 +1,4 @@
-hmkit 7.48.0 @ 3f04fe6 (contract 2.33 vendored; hmcards declares 2.33 and is instance-clean (hmcards/mount.py, spec.md §2 rule 8); spec.md sha256 343c6371939946bc46e10bb2ec2dce5cdc20eef9fb258e07c78fcdbad8c56567)
+hmkit 7.48.0 @ 3f04fe6 (baseline contract 2.33; hmcards is instance-clean (hmcards/mount.py, spec.md §2 rule 8); spec.md sha256 343c6371939946bc46e10bb2ec2dce5cdc20eef9fb258e07c78fcdbad8c56567)
 
 Pinned, not fetched: hmkit is private and a CI job token reads only this repo.
 Re-copy on purpose, never edit here: contract/*.schema.json, contract/vectors.json, contract/spec.md,
@@ -14,3 +14,6 @@ hmcards/static/ (the screens use the primitives; design/vendored.map is the kit'
 four are not re-copied by this pin.
 ui/bars.py (as hmcards/bars.py), ui/bars.css and ui/bars.js come from hmkit 7.55.0, ui/icons.json with them.
 tools/hmai.py is copied to hmcards/ from hmkit 7.62.4: it runs in the image. Never edit it.
+
+The views schema, contract spec and hmcontract.py are pinned to HMKit 7.62.3
+@ 2b51e47 for localized action inputs. The app declares contract 2.36.
