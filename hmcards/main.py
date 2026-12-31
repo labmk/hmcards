@@ -26,7 +26,7 @@ from . import carried, catalogue, db, errors, hmstate, idempotency, mount, peopl
 from .worker import Worker
 
 VERSION = web.VERSION   # one reader of the file (web.py), so About and the contract state the same number
-CONTRACT = "2.33"
+CONTRACT = "2.36"
 REGRANT = "hm_regrant"
 
 

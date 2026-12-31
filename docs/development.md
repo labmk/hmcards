@@ -19,8 +19,9 @@ the folder `HMCARDS_MODELS` points to.
 
 The translation tables in `hmcards/i18n/` share the keys and placeholders in `en.json`. Web
 pages select a table using `Accept-Language`. Native views send language maps for titles,
-field labels, actions and filter labels. Action form inputs keep their English strings and
-existing schema for compatibility with older Android builds.
+field labels, actions, filter labels and action form inputs. Action inputs also carry the
+English fallback and the original choice values. Native clients need support for localized
+action inputs to read these forms.
 
 Card facts held in English and German use English when the requested translation is unavailable.
 

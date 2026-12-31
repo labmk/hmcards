@@ -2,6 +2,10 @@
 
 One section per release, newest first.
 
+## Native form labels (0.03.9)
+
+- Show translated scan and collection form labels in compatible native apps.
+
 ## Documentation (0.03.8)
 
 - Identify cards from photos and interpret estimated prices.

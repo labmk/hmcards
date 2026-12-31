@@ -45,9 +45,17 @@ def _result_fields(also: tuple = ()) -> list[dict]:
             _field("kind", "text"), *(_field(k, "text") for k in also)]
 
 
-PICK = [{"key": "language", "type": "enum", "label": "Language", "choices": list(LANGUAGES.values())},
-        {"key": "variant", "type": "enum", "label": "Variant", "choices": list(VARIANTS.values())}]
-CHILD_PICK = {"type": "item", "of": "child", "label": "Collection"}
+def _input(key: str, kind: str, text: str, **attributes) -> dict:
+    labels = _w(text)
+    return {"key": key, "type": kind, "label": labels["en"], "labels": labels, **attributes}
+
+
+PICK = [_input("language", "enum", "field.language", choices=list(LANGUAGES.values())),
+        _input("variant", "enum", "field.variant", choices=list(VARIANTS.values()))]
+
+
+def _collection_input(key: str) -> dict:
+    return _input(key, "item", "child", of="child")
 
 
 def doc() -> dict:
@@ -62,10 +70,10 @@ def doc() -> dict:
          "layouts": [LAYOUT, "list"],
          "actions": [
              {"id": "new", "method": "POST", "path": act + "scan", "label": _w("scan.new"),
-              "form": [{"key": "photo", "type": "file", "label": "Photo", "accepts": list(scans.ACCEPTS), "max_bytes": scans.MAX_BYTES},
-                       {"key": "place", "type": "string", "label": "Place"}]},
+              "form": [_input("photo", "file", "form.photo", accepts=list(scans.ACCEPTS), max_bytes=scans.MAX_BYTES),
+                       _input("place", "string", "form.place")]},
              {"id": "collect", "method": "POST", "path": act + "collect/{id}", "label": _w("scan.collect"),
-              "form": [{"key": "child", **CHILD_PICK}], "when": {"state": ["confirmed"]}},
+              "form": [_collection_input("child")], "when": {"state": ["confirmed"]}},
              {"id": "delete", "method": "DELETE", "path": act + "scan/{id}", "label": _w("scan.end")}]},
         {"kind": "match", "title": _w("matches"), "icon": "check",
          "list": {"path": "api/hm/matches", "page": "none", "search": True, "preview": "picture", "filters": [{"key": "scan"}]},
@@ -85,8 +93,8 @@ def doc() -> dict:
          "layouts": ["list", "gallery"], "gallery": {"tile": "whole", "columns": [3, 2, 4]},
          "actions": [
              {"id": "edit", "method": "PATCH", "path": act + "card/{id}", "label": _w("edit"),
-              "form": [*PICK, {"key": "count", "type": "int", "label": "Number of copies"}]},
-             {"id": "move", "method": "POST", "path": act + "move/{id}", "label": _w("card.move"), "form": [{"key": "to", **CHILD_PICK}]},
+              "form": [*PICK, _input("count", "int", "form.count")]},
+             {"id": "move", "method": "POST", "path": act + "move/{id}", "label": _w("card.move"), "form": [_collection_input("to")]},
              {"id": "delete", "method": "DELETE", "path": act + "card/{id}", "label": _w("delete")}]},
         {"kind": "child", "title": _w("children"), "icon": "people",
          "list": {"path": "api/hm/items/child", "page": "none"}, "detail": {"path": "api/hm/items/child/{id}"},
