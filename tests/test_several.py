@@ -126,6 +126,34 @@ def test_one_card_is_not_several(index):  # noqa: F811
     assert found(index, table(3, 99)) == [] and found(index, photo_of(drawn(7), [[150, 150], [750, 150], [750, 1000], [150, 1000]])) == []
 
 
+def scattered(places, wide: int = 170):
+    """Small cards on a wide table, `(drawing, x, y, degrees)` each: every one a fiftieth of the photo."""
+    img = np.full((2000, 2600, 3), (90, 100, 170), np.uint8)
+    for n, x, y, turn in places:
+        a, b = wide / 2, wide * 337 / 245 / 2
+        t = np.radians(turn)
+        q = np.float32([[-a, -b], [a, -b], [a, b], [-a, b]]) @ np.float32([[np.cos(t), np.sin(t)], [-np.sin(t), np.cos(t)]]) + (x, y)
+        card = drawn(n)
+        h, w = card.shape[:2]
+        m = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), np.float32(q))
+        cv2.warpPerspective(card, m, img.shape[1::-1], dst=img, flags=cv2.INTER_AREA, borderMode=cv2.BORDER_TRANSPARENT)
+    return img
+
+
+def test_small_cards_turned_every_way_are_found(index):  # noqa: F811
+    cards = [(3, 500, 400, 10), (11, 1300, 420, 180), (7, 2100, 400, 95), (19, 520, 1300, 230), (7, 1300, 1350, 300), (5, 2100, 1300, 0)]
+    assert sorted(found(index, scattered(cards))) == sorted(f"x-{n}" for n, *_ in cards)
+
+
+def test_a_small_card_beside_something_else_is_never_certain(index, monkeypatch, tmp_path):  # noqa: F811
+    img, seen = scattered([(7, 2300, 1000, 80)]), []
+    (tmp_path / "index").symlink_to(index)
+    monkeypatch.setattr(recognize.photo, "decode", lambda data: img)
+    monkeypatch.setattr(recognize.catalogue, "of", lambda conn, id_: {"en": id_})
+    monkeypatch.setattr(recognize, "_seen", lambda conn, img, hits, lines=None: seen.append(hits[0].id) or ([hits[0].id], True))
+    assert recognize.cards(None, None, tmp_path / "pictures", b"") == [(["x-7"], False)] and seen == ["x-7"]
+
+
 def test_cards_that_share_a_picture_are_read_first(monkeypatch):
     read, clock = {}, [0.0]
 

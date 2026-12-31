@@ -30,7 +30,7 @@ from . import catalogue, photo, pictures, reader, source
 LOOK = 14                 # candidates compared by picture
 LOOK_WIDE = 48            # when no number was read, a common name alone has this many cards and more
 LOOK_FOR = 3.0            # seconds given to fetching their pictures
-SPREAD, READ = 2.5, 4.5   # seconds after which a photo of several cards is searched, and read, no further
+SPREAD, READ = 5.0, 7.0   # seconds after which a photo of several cards is searched, and read, no further
 MIDDLE = 0.2, 0.78        # of each of several cards, not read: attacks take most of the time and tell cards apart least
 SHEET, GAP = 4, 40        # cards read at once, and the pixels between them
 NUMBER = re.compile(r"(?<![\d/])([A-Z]{0,3}\d{1,3}[a-z]?)\s*/\s*([A-Z]{0,3})(\d{2,3})(?!\d)")
@@ -211,6 +211,9 @@ def cards(conn: sqlite3.Connection, src, folder: Path, data: bytes) -> list[tupl
     several = [g for g in pictures.spread(index, img, hits, start + SPREAD) if catalogue.of(conn, g[0].id)]
     if len(several) > 1:
         return _each(conn, img, several, start + READ)
+    if several and not (hits and hits[0].score >= pictures.GOOD):
+        # one card, too small for the first look: it may lie beside what the photo is of, so it is never certain
+        return [(_seen(conn, img, several[0])[0], False)]
     if hits and hits[0].score >= pictures.GOOD:
         return [_seen(conn, img, hits)]
     return [_read(conn, src, folder, img, hits)]

@@ -54,11 +54,14 @@ Steps 1 to 4 use no AI service and no graphics card: classical image matching an
    catalogue is ever a match. Read as a Pokémon, the name is looked up at PokéAPI and an unknown one is dropped.
    With the model off, busy or silent, the result of steps 1 to 4 stands.
 
-**Several cards** in one photo (`pictures.spread`, `recognize.cards`): when the whole photo shows more than one card,
-or one that fills less than a fifth of it, the found cards are painted over and the rest is searched again in windows
-of 1.7 card heights, the most detail first, for up to 2.5 seconds or until three in a row hold no new card. For: more
-points at once cost far more time than they find, and a painted card uncovers its second copy. The heads and feet of four
-cards at a time are read on one sheet, cards that share a picture first, and no new sheet is begun after 4.5 seconds: the
+**Several cards** in one photo (`pictures.spread`, `recognize.cards`): unless one certain card fills a fifth of the
+photo, whatever has a card's outline and proportions (`pictures.outlines`: unlike the ground's color, or by its edge) is
+cut out and searched alone, three at a time. For: twelve cards on a floor are each too small to be known at the size a
+whole photo is searched at, and enlarging everything costs far more time than it finds. Found cards are painted over, so
+a second copy is found too, and what is left is searched in windows of 1.7 card heights, the most detail first, until six
+hold no new card. All of it ends after 5 seconds. A single small card is never certain, since it may lie beside the toy
+the photo is of; so the picture model is asked. The heads and feet of four
+cards at a time are read on one sheet, cards that share a picture first, and no new sheet is begun after 7 seconds: the
 others go unread: their picture is certain, their language is the person's to pick. Each card is a scan of its own, and the scans of
 one photo share `scan.together`. So the phones, which know single scans, need nothing new. The picture model is not
 asked for such a photo.
