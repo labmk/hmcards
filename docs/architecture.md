@@ -32,6 +32,7 @@ The link on a place opens OpenStreetMap, in the person's browser and only when p
 | `facts.py` | the card's values in the game, and the fights and friends of `stories.json` |
 | `people.py` | the household from HMC as the children, and what a signed-in person may see |
 | `scans.py`, `collection.py` | a scan's life, and the collections |
+| `lens.py` | names the cards in one camera frame, for a label drawn over them; stores nothing |
 | `worker.py` | one thread refreshes the catalogue, the prices of collected cards, and sweeps; a second builds the picture index |
 | `sync.py`, `views.py`, `carried.py` | the contract surface for the phones |
 | `web.py` | the pages |

@@ -267,6 +267,11 @@ def _find(folder: Path, img, points: int = ASKED, first: int = SHORT) -> list[Hi
     return hits
 
 
+def lying(hits: list[Hit]) -> list[list[Hit]]:
+    """The hits of one search by the card they lie on; only a certain picture makes a card."""
+    return _apart(hits, [])
+
+
 def outlines(img) -> list:
     """Four corners each of what may be a card lying in the photo, the likeliest size first. A card in a photo of many
     is too small to be known at the size the whole photo is searched at, but its edge still stands out."""
