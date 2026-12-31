@@ -35,6 +35,7 @@ ALONE = 0.2                    # a card that fills this share of the photo is ta
 SAME = 0.3                     # two hits that share this much of the smaller one lie on one card
 WINDOW = 1.7                   # a second look covers this many card heights, so a whole card is in one of them
 MOST = 20                      # cards taken from one photo
+EMPTY = 3                      # windows without a new card, one after the other, that end the second look
 
 _file = Path(__file__).parent / "vocabulary.npz"
 _load = threading.Lock()
@@ -277,6 +278,7 @@ def spread(folder: Path, img, hits: list[Hit], until: float) -> list[list[Hit]]:
             cv2.fillConvexPoly(bare, q, 0)
     cover(cards)
     tall = float(np.median([_height(c[0]) for c in cards]))
+    room = 0.6 * float(np.median([_area(c[0]) for c in cards]))      # less uncovered than this holds no card
     side = int(min(WINDOW * tall, max(H, W)))
     step = max(int(side - tall), 1)               # so close that every card lies whole in one window
     grid = [(x, y) for y in _starts(H, side, step) for x in _starts(W, side, step)]
@@ -287,8 +289,11 @@ def spread(folder: Path, img, hits: list[Hit], until: float) -> list[list[Hit]]:
     def left(x: int, y: int) -> float:
         a, b, c, d = (int(v * k) for v in (y, y + side, x, x + side))
         seen = cv2.resize(bare, edges.shape[::-1], interpolation=cv2.INTER_NEAREST)[a:b, c:d]
+        if cv2.countNonZero(bare[y:y + side, x:x + side]) < room:
+            return 0.0
         return cv2.countNonZero(cv2.bitwise_and(edges[a:b, c:d], seen)) / max(seen.size, 1)
-    while grid and len(cards) < MOST and time.monotonic() < until:
+    empty = 0
+    while grid and len(cards) < MOST and empty < EMPTY and time.monotonic() < until:
         detail = [left(x, y) for x, y in grid]
         n = int(np.argmax(detail))
         x, y = grid.pop(n)
@@ -300,6 +305,7 @@ def spread(folder: Path, img, hits: list[Hit], until: float) -> list[list[Hit]]:
         new = [c for c in _apart(more, cards) if 0.3 < _height(c[0]) / tall < 3]
         cover(new)
         cards += new
+        empty = 0 if new else empty + 1
         if new:
             grid.append((x, y))                    # it held one, and may hold a second copy
     return cards[:MOST] if len(cards) > 1 else []

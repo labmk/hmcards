@@ -2,6 +2,7 @@
 import re
 import time
 
+import cv2
 import numpy as np
 import pytest
 from conftest import auth, child, png, saved, scan
@@ -126,15 +127,33 @@ def test_one_card_is_not_several(index):  # noqa: F811
 
 
 def test_cards_that_share_a_picture_are_read_first(monkeypatch):
-    read, late = [], [0.0]
+    read, clock = {}, [0.0]
 
-    def seen(conn, img, g, words):
-        read.append((g[0].id, words))
-        late[0] = 10.0
-        return [g[0].id], True
-    monkeypatch.setattr(recognize, "_seen", seen)
-    monkeypatch.setattr(recognize.time, "monotonic", lambda: late[0])
+    def ends(img, corners):
+        clock[0] = 10.0
+        return [["words"] for _ in corners]
+    monkeypatch.setattr(recognize, "SHEET", 1)
+    monkeypatch.setattr(recognize, "_ends", ends)
+    monkeypatch.setattr(recognize, "_seen", lambda conn, img, g, lines: read.update({g[0].id: lines}) or ([g[0].id], True))
+    monkeypatch.setattr(recognize.time, "monotonic", lambda: clock[0])
     at = [np.float32([[x, 0], [x + 60, 0], [x + 60, 90], [x, 90]]) for x in (0, 100)]
     several = [[pictures.Hit("alone", 200, at[0])], [pictures.Hit("a", 200, at[1]), pictures.Hit("b", 190, at[1])]]
     assert [x[0] for x in recognize._each(None, None, several, 5.0)] == [["alone"], ["a"]]
-    assert read == [("a", True), ("alone", False)]
+    assert read == {"a": ["words"], "alone": []}
+
+
+def test_a_line_belongs_to_the_card_it_stands_on(monkeypatch):
+    """Three cards on a sheet of two rows: a dark mark in each card's foot is given back in the card's own measure."""
+    w, h = recognize.photo.WIDTH, recognize.photo.HEIGHT
+    img, corners = np.full((h, 3 * w, 3), 255, np.uint8), [np.float32([[x, 0], [x + w, 0], [x + w, h], [x, h]]) for x in (0, w, 2 * w)]
+    for n in range(3):
+        img[950:970, n * w + 100 * (n + 1):n * w + 100 * (n + 1) + 20] = 0
+
+    def marks(sheet):
+        n, _, _, mid = cv2.connectedComponentsWithStats((sheet[..., 0] < 60).astype(np.uint8))
+        return [recognize.reader.Line("x", x / sheet.shape[1], y / sheet.shape[0]) for x, y in mid[1:]]
+    monkeypatch.setattr(recognize.reader, "lines", marks)
+    got = recognize._ends(img, corners)
+    assert [len(x) for x in got] == [1, 1, 1]
+    for n, (line,) in enumerate(got):
+        assert abs(line.x * w - (100 * (n + 1) + 10)) < 4 and abs(line.y * h - 960) < 4

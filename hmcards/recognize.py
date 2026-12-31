@@ -30,7 +30,9 @@ from . import catalogue, photo, pictures, reader, source
 LOOK = 14                 # candidates compared by picture
 LOOK_WIDE = 48            # when no number was read, a common name alone has this many cards and more
 LOOK_FOR = 3.0            # seconds given to fetching their pictures
-SPREAD, READ = 3.0, 5.0   # seconds after which a photo of several cards is searched, and read, no further
+SPREAD, READ = 2.5, 4.5   # seconds after which a photo of several cards is searched, and read, no further
+MIDDLE = 0.2, 0.78        # of each of several cards, not read: attacks take most of the time and tell cards apart least
+SHEET, GAP = 4, 40        # cards read at once, and the pixels between them
 NUMBER = re.compile(r"(?<![\d/])([A-Z]{0,3}\d{1,3}[a-z]?)\s*/\s*([A-Z]{0,3})(\d{2,3})(?!\d)")
 PROMO = re.compile(r"\b(SWSH|SM|XY|BW|HGSS|DP|SVP?|MEP)\s?-?(\d{2,3})\b")
 LONE = re.compile(r"^\D{0,6}?(\d{3})\D{0,2}$")
@@ -217,10 +219,33 @@ def cards(conn: sqlite3.Connection, src, folder: Path, data: bytes) -> list[tupl
 def _each(conn: sqlite3.Connection, img, several: list, until: float) -> list[tuple[list[dict], bool]]:
     """The answers in the order the cards lie, row by row. Cards that share a picture are read first: they are not
     certain without their words. Past `until` the others go unread, and the person picks the language."""
-    out = {}
-    for g in sorted(several, key=lambda g: -(g[1].score / g[0].score if len(g) > 1 else 0)):
-        out[id(g)] = _seen(conn, img, g, time.monotonic() < until)
+    order, lines = sorted(several, key=lambda g: -(g[1].score / g[0].score if len(g) > 1 else 0)), []
+    while len(lines) < len(order) and time.monotonic() < until:
+        lines += _ends(img, [g[0].corners for g in order[len(lines):len(lines) + SHEET]])
+    out = {id(g): _seen(conn, img, g, x) for g, x in zip(order, lines + [[]] * len(order))}
     return [out[id(g)] for g in _in_rows(several)]
+
+
+def _ends(img, corners: list) -> list[list]:
+    """The lines of each card's head and foot: name, number, and enough of the rest to tell the language. All stand
+    on one sheet, two in a row, and are read at once, since finding the text costs about the same for one card as for all."""
+    import numpy as np
+    a, b = (int(x * photo.HEIGHT) for x in MIDDLE)
+    wide, tall = photo.WIDTH + GAP, a + GAP + photo.HEIGHT - b + GAP
+    sheet = np.full((tall * -(-len(corners) // 2), wide * min(len(corners), 2), 3), 128, np.uint8)
+    for n, q in enumerate(corners):
+        card, x, y = photo.flat(img, q), n % 2 * wide, n // 2 * tall
+        sheet[y:y + a, x:x + photo.WIDTH] = card[:a]
+        sheet[y + a + GAP:y + tall - GAP, x:x + photo.WIDTH] = card[b:]
+    out = [[] for _ in corners]
+    for line in reader.lines(sheet):
+        x, y = line.x * sheet.shape[1], line.y * sheet.shape[0]
+        n = int(y // tall) * 2 + int(x // wide)
+        if n < len(out):
+            at = y % tall
+            out[n].append(reader.Line(line.text, x % wide / photo.WIDTH, (at if at < a + GAP / 2 else at - a - GAP + b) / photo.HEIGHT,
+                                      line.height * sheet.shape[0] / photo.HEIGHT))
+    return out
 
 
 def _in_rows(several: list) -> list:
@@ -235,11 +260,11 @@ def _in_rows(several: list) -> list:
     return out
 
 
-def _seen(conn: sqlite3.Connection, img, hits, read: bool = True) -> tuple[list[dict], bool]:
-    """The picture is known. The words choose between cards that share it."""
+def _seen(conn: sqlite3.Connection, img, hits, lines: list | None = None) -> tuple[list[dict], bool]:
+    """The picture is known. The words choose between cards that share it; `lines`: they were read already."""
     top = hits[0].score
     alike = {h.id: h.score for h in hits if h.score >= 0.15 * top}
-    lines = reader.lines(photo.flat(img, hits[0].corners)) if read else []
+    lines = reader.lines(photo.flat(img, hits[0].corners)) if lines is None else lines
     found = _candidates(conn, lines, tuple(alike))
     for c in found:
         c["alike"] = alike.get(c["id"], 0)
