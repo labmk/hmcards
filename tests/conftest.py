@@ -1,5 +1,6 @@
 import hashlib
 import io
+import json
 import sys
 import uuid
 from pathlib import Path
@@ -31,6 +32,11 @@ class Home:
         self.people = [{"handle": h, "display": h.title(), "email": None, "level": LEVELS.get(h, "user")} for h in ("boss", "anna", "ben")]
         self.household = [{"handle": h, "display": h.title(), "sign_in": h != "lena"} for h in ("boss", "anna", "ben", "lena", "guest")]
 
+        self.settings = {}
+
+    def get(self, key, default=None):
+        return self.settings.get(key, default)
+
     def start(self):
         pass
 
@@ -60,10 +66,22 @@ def reads(monkeypatch):
     return says
 
 
+class Model:
+    """HMC's gateway with a picture model that answers `says`, or raises it."""
+    def __init__(self):
+        self.says, self.asked = {"subject": "none", "card": None, "pokemon": []}, []
+
+    def run(self, purpose, input, job, rung="basic"):
+        self.asked.append((purpose, input, job))
+        if isinstance(self.says, Exception):
+            raise self.says
+        return {"output": self.says if isinstance(self.says, str) else json.dumps(self.says), "model": "invented/model"}
+
+
 def make(tmp_path, src, base=""):
-    home = Home()
-    app = create_app(tmp_path, base_path=base, src=src, worker=False, state=home)
-    app.state.home = home
+    home, model = Home(), Model()
+    app = create_app(tmp_path, base_path=base, src=src, worker=False, state=home, ai=model)
+    app.state.home, app.state.model = home, model
     app.state.worker.turn()       # the catalogue, as the thread would fetch it
     return app
 

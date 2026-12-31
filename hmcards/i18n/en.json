@@ -111,7 +111,7 @@
   "about.help_2": "Confirm language and variant. Only then a value appears.",
   "about.help_3": "Nothing is saved until you add the card to a collection. Each child has one; a child sees only their own.",
   "about.help_4": "The same card in the same language and variant is counted, not listed twice.",
-  "about.sources": "Photos, names and collections stay on this server. Card data: TCGdex. Prices: Cardmarket trend through TCGdex. Species: PokéAPI. Fights and friends: PokéWiki (CC BY-SA 3.0). Not affiliated with Nintendo or The Pokémon Company.",
+  "about.sources": "Names, places and collections stay on this server. Card data: TCGdex. Prices: Cardmarket trend through TCGdex. Species: PokéAPI. Fights and friends: PokéWiki (CC BY-SA 3.0). Not affiliated with Nintendo or The Pokémon Company.",
   "field.title": "Name",
   "field.message": "Status",
   "field.thumb": "Picture",
@@ -207,6 +207,14 @@
   "msg.moved_some": "Cards moved.",
   "msg.deleted_some": "Cards removed.",
   "scan.camera": "Scan",
-  "scan.library": "Choose"
+  "scan.library": "Choose",
+  "scan.lead_pokemon": "Or a Pokémon that is no card: a soft toy, a figure, the television, a drawing.",
+  "scan.also": "It may also be: {names}.",
+  "scan.others": "Is it another one?",
+  "scan.is_card": "It is a card",
+  "state.pokemon": "A Pokémon, not a card, so it has no value.",
+  "scans.pokemon": "Pokémon seen: {n}",
+  "about.photos": "Photos stay on this server.",
+  "about.model": "A photo in which no card is certain is sent to the picture model chosen in HMC, which may be a cloud service. It goes without the place and time. An admin can turn this off in App settings."
  }
 }

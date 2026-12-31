@@ -260,5 +260,21 @@ def _read(conn: sqlite3.Connection, src, folder: Path, img, hits) -> tuple[list[
     return found[:3], sure
 
 
+def told(conn: sqlite3.Connection, card: dict, found: list[dict]) -> tuple[list[dict], bool]:
+    """The matches when the household's picture model has read the card too (eye.py). Its words are looked up like the
+    ones read here, so a card the catalogue does not hold is never shown. An agreeing number and name go first and are
+    certain when one card alone has them; a name alone only adds to what was found."""
+    lines = [reader.Line(card["name"], 0.4, 0.05)]
+    if card["number"]:
+        lines.append(reader.Line(f"{card['number']}/{card['size']:03}" if card["size"] else card["number"], 0.1, 0.95))
+    said = [c for c in _candidates(conn, lines) if c["name"] >= 80 or c["exact"]]
+    for c in said:                        # the edition in the language the model read
+        c["row"] = held["row"] if (held := catalogue.of(conn, c["id"]).get(card["language"])) else c["row"]
+        c["lang"] = card["language"] if card["language"] in source.LANGUAGES else None
+    both = [c for c in said if c["exact"] and c["name"] >= 80]
+    order = [*both, *found, *said]
+    return list({c["id"]: c for c in reversed(order)}[i] for i in dict.fromkeys(c["id"] for c in order))[:3], len(both) == 1
+
+
 class NoMatch(Exception):
     """A readable card that agrees with nothing in the catalogue."""

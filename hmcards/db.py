@@ -56,6 +56,10 @@ MIGRATIONS = [
     -- a held detail has no attacks yet: every one counts as old and is asked again
     UPDATE detail SET at = 0;
     """,
+    """
+    -- a photo of a Pokémon that is no card: the species' numbers, the likeliest first
+    ALTER TABLE scan ADD COLUMN species TEXT;
+    """,
 ]
 
 

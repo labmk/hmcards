@@ -111,7 +111,7 @@
   "about.help_2": "Bestätige Sprache und Variante. Erst dann erscheint ein Wert.",
   "about.help_3": "Nichts wird gespeichert, bis du die Karte in eine Sammlung legst. Jedes Kind hat eine und sieht nur die eigene.",
   "about.help_4": "Dieselbe Karte in gleicher Sprache und Variante wird gezählt, nicht doppelt aufgeführt.",
-  "about.sources": "Fotos, Namen und Sammlungen bleiben auf diesem Server. Kartendaten: TCGdex. Preise: Cardmarket-Trend über TCGdex. Arten: PokéAPI. Kämpfe und Freunde: PokéWiki (CC BY-SA 3.0). Keine Verbindung zu Nintendo oder The Pokémon Company.",
+  "about.sources": "Namen, Orte und Sammlungen bleiben auf diesem Server. Kartendaten: TCGdex. Preise: Cardmarket-Trend über TCGdex. Arten: PokéAPI. Kämpfe und Freunde: PokéWiki (CC BY-SA 3.0). Keine Verbindung zu Nintendo oder The Pokémon Company.",
   "field.title": "Name",
   "field.message": "Status",
   "field.thumb": "Bild",
@@ -207,6 +207,14 @@
   "msg.moved_some": "Karten verschoben.",
   "msg.deleted_some": "Karten entfernt.",
   "scan.camera": "Scannen",
-  "scan.library": "Auswählen"
+  "scan.library": "Auswählen",
+  "scan.lead_pokemon": "Oder ein Pokémon, das keine Karte ist: ein Plüschtier, eine Figur, den Fernseher, eine Zeichnung.",
+  "scan.also": "Vielleicht auch: {names}.",
+  "scan.others": "Ist es ein anderes?",
+  "scan.is_card": "Es ist eine Karte",
+  "state.pokemon": "Ein Pokémon, keine Karte, deshalb ohne Wert.",
+  "scans.pokemon": "Gesehene Pokémon: {n}",
+  "about.photos": "Fotos bleiben auf diesem Server.",
+  "about.model": "Ein Foto, auf dem keine Karte sicher erkannt wird, geht an das in HMC gewählte Bildmodell, das ein Cloud-Dienst sein kann. Ort und Zeit gehen nicht mit. Ein Admin kann das in den App-Einstellungen ausschalten."
  }
 }

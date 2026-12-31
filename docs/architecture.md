@@ -6,11 +6,13 @@
 |---|---|
 | A person in a browser | server-rendered pages, usable without scripts |
 | HMobile, HMDroid | the hm contract: `views`, `sync`, `sync.stage`; the module `<app>.scan` |
+| HMC's AI gateway | names what is in a photo when no card is certain; the model is the household's choice, purpose `vision.extract` |
 | HMC | says who is in the household and who is an admin; signs people in (`hm-access/1`), installs, updates and backs up the app |
 | TCGdex | card lists, card details with Cardmarket prices, card pictures |
 | PokéAPI | species: names, size, types, evolutions |
 
-Only card, set and species ids leave the server. A photo, a child's name, a place or a collection never does.
+Card, set and species ids leave the server, and a photo in which no card is certain, when HMC names a model for it.
+A child's name, a place or a collection never does.
 The link on a place opens OpenStreetMap, in the person's browser and only when pressed.
 
 ## Building blocks
@@ -23,6 +25,7 @@ The link on a place opens OpenStreetMap, in the person's browser and only when p
 | `photo.py` | finds a card by its edges, straightens it, refuses an unusable photo with a reason; reads a photo's place |
 | `reader.py` | reads the words on the card with PP-OCRv5 on this server |
 | `recognize.py` | picture and words against the catalogue: up to three matches, and whether it is sure |
+| `eye.py`, `hmai.py` | asks HMC's gateway what is in a photo, and checks the answer; `hmai.py` is hmkit's client, never edited here |
 | `value.py` | picks the price of the confirmed variant and says what it does not tell apart |
 | `describe.py` | composes the description from facts; no official text is used |
 | `facts.py` | the card's values in the game, and the fights and friends of `stories.json` |
@@ -35,7 +38,7 @@ The link on a place opens OpenStreetMap, in the person's browser and only when p
 
 ## Recognition
 
-No AI service and no graphics card: classical image matching and a small text model on this server.
+Steps 1 to 4 use no AI service and no graphics card: classical image matching and a small text model on this server.
 
 1. The photo's points are looked up in an index of every catalogue picture. A card is found without its
    edges, so it may be cut off, turned, out of focus or seen from an angle.
@@ -45,6 +48,10 @@ No AI service and no graphics card: classical image matching and a small text mo
    the name ranks what is left, and the candidates' pictures are compared.
 4. "Sure" needs a clear lead, and for cards with the same picture an agreeing number. Otherwise the result
    says it is not sure.
+5. Without a certain card the photo goes to the household's picture model, 1280 pixels long and stripped of its
+   place and time. Read as a card, its name and number are looked up like the words read here, so only a card of the
+   catalogue is ever a match. Read as a Pokémon, the name is looked up at PokéAPI and an unknown one is dropped.
+   With the model off, busy or silent, the result of steps 1 to 4 stands.
 
 The index is built from the source's small pictures, none of which is kept, and grows with the catalogue.
 `vocabulary.npz` holds the cluster centres it files points under; it is numbers only, no artwork. Until the
@@ -74,6 +81,8 @@ to one child and the parents.
 - The scan answers with the best match's facts at hand, but waits for the source at most `scans.PATIENCE`.
 - A phone's scan page prints a match's `line` and a scan's `description`, no field it does not know: the facts are
   lines of those texts there, and fields only on a `card`.
+- A Pokémon that is no card has state `pokemon`. The phones get it as `saved` without a card, which they draw as a
+  finished result; a state they do not know would be bare text.
 - No value before a person confirmed the card, its language and its variant.
 - A price always carries its source and date. None is ever computed.
 - Without the data source, recognition, stored descriptions and collections keep working.

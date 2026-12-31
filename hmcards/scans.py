@@ -4,7 +4,8 @@ It belongs to the person who took it, is never saved by itself and is gone after
 read and dropped: no file of it stays. Only *add to a collection* writes something that lasts.
 
 States: `matches` (the first match is certain), `unsure` (matches, none certain), `none` (nothing found),
-`retake` (the photo cannot be used, `reason` says why), `confirmed`, `saved`.
+`retake` (the photo cannot be used, `reason` says why), `confirmed`, `saved`, and `pokemon`: the photo shows a Pokémon
+that is no card. That one has a species instead of matches, never a value, and goes into no collection.
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ from pathlib import Path
 from . import catalogue, collection, errors, i18n, photo, reader, recognize, source, value
 from .db import tx
 
-STATES = ("matches", "unsure", "none", "retake", "confirmed", "saved")
+STATES = ("matches", "unsure", "none", "retake", "confirmed", "saved")     # what the phones are told (views.scan_item)
 ACCEPTS = ("image/jpeg", "image/png", "image/webp")
 MAX_BYTES = 15 * 1024 * 1024
 KEEP = 24 * 3600
@@ -27,28 +28,38 @@ PATIENCE = 3              # seconds a scan waits for the best match's facts
 VARIANTS = ("normal", "holo", "reverse", "first")
 
 
-def new(conn: sqlite3.Connection, src, data_dir: Path, sub: str, data: bytes, record=None, place: tuple | None = None) -> str:
-    """Read the photo and store what was found. `place`: where it was taken, `(lat, lon)`, when that is known. `record(uri)` runs inside the write (stage.attach)."""
+def new(conn: sqlite3.Connection, src, data_dir: Path, sub: str, data: bytes, record=None, place: tuple | None = None, eye=None) -> str:
+    """Read the photo and store what was found. `place`: where it was taken, `(lat, lon)`, when that is known. `record(uri)` runs inside the write (stage.attach).
+    `eye`: asked when the card index is not certain (eye.py)."""
     if not catalogue.ready(conn):
         raise errors.Conflict("the card list is still being fetched, try again in a minute", "scan.not_ready")
-    matches, reason = [], None
+    found, kinds, reason, spoken = [], [], None, None
     try:
         found, sure = recognize.find(conn, src, data_dir / "pictures", data)
-        matches = [c["row"] for c in found]
-        state = "matches" if sure else "unsure"
-        spoken = found[0]["lang"]
+        state, spoken = "matches" if sure else "unsure", found[0]["lang"]
     except photo.Unusable as e:
-        state, reason, spoken = "retake", e.reason, None
+        state, reason = "retake", e.reason
     except recognize.NoMatch:
-        state, spoken = "none", None
+        state = "none"
     except ValueError:
         raise errors.Invalid("not a picture this app can open", "scan.not_picture") from None
     except reader.Off as e:
         raise errors.Conflict(f"recognition is off: {e}", "scan.off") from None
+    seen = eye.look(data) if eye and state != "matches" else None
+    if seen and "card" in seen:
+        more, sure = recognize.told(conn, seen["card"], found)
+        if more:
+            found, state, reason, spoken = more, "matches" if sure else "unsure", None, more[0]["lang"] or spoken
+    elif seen:
+        named = [catalogue.named(conn, src, x["name"], x["dex"]) for x in seen["pokemon"]]
+        kinds = list(dict.fromkeys(x["id"] for x in named if x))
+        if kinds:
+            found, state, reason, spoken = [], "pokemon", None, None
     id_ = secrets.token_hex(8)
     with tx(conn):
-        conn.execute("INSERT INTO scan (id, sub, at, state, reason, matches, language, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                     (id_, sub, int(time.time()), state, reason, json.dumps(matches), spoken, *(place or (None, None))))
+        conn.execute("INSERT INTO scan (id, sub, at, state, reason, matches, language, species, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     (id_, sub, int(time.time()), state, reason, json.dumps([c["row"] for c in found]), spoken,
+                      json.dumps(kinds) if kinds else None, *(place or (None, None))))
         if record:
             record(collection.uri("scan", id_))
     return id_
@@ -116,6 +127,21 @@ def facts(conn: sqlite3.Connection, src, card, detail: dict | None) -> dict | No
         return None
     en = catalogue.of(conn, card["id"]).get("en")
     return catalogue.species(conn, src, detail, en["name"] if en else None)
+
+
+def species(conn: sqlite3.Connection, scan) -> list[dict]:
+    """The species of a photo that is no card, the likeliest first, from the held copies."""
+    got = [catalogue.species(conn, None, {"dex": [n]}, None) for n in json.loads(scan["species"] or "[]")]
+    return [x for x in got if x]
+
+
+def choose(conn: sqlite3.Connection, sub: str, id_: str, dex: int) -> None:
+    """Another of the named species is the right one: it goes first."""
+    scan = one(conn, sub, id_)
+    held = json.loads(scan["species"] or "[]")
+    if scan["state"] != "pokemon" or dex not in held:
+        raise errors.NotFound("no such Pokémon in this scan")
+    conn.execute("UPDATE scan SET species = ? WHERE id = ?", (json.dumps([dex, *(x for x in held if x != dex)]), id_))
 
 
 def confirm(conn: sqlite3.Connection, src, sub: str, id_: str, row: int, language: str, variant: str) -> None:
