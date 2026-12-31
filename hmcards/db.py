@@ -60,6 +60,10 @@ MIGRATIONS = [
     -- a photo of a Pokémon that is no card: the species' numbers, the likeliest first
     ALTER TABLE scan ADD COLUMN species TEXT;
     """,
+    """
+    -- the wear seen on this copy: {"sides": [...], "wear": [[side, kind], ...]}
+    ALTER TABLE scan ADD COLUMN wear TEXT;
+    """,
 ]
 
 

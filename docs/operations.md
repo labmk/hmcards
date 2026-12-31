@@ -21,7 +21,8 @@ app. An admin of the app sees every collection.
 | `HMCARDS_MODELS` | the folder of the text models, `/app/models` in the image |
 
 One setting, held in HMC: `ai_vision`, the picture model of the purpose `vision.extract`. `none` turns it off: photos then
-stay on the server, and only cards are recognised. Each photo without a certain card is one metered call.
+stay on the server, and only cards are recognised. Each photo without a certain card is one metered call,
+and so is each check for wear.
 
 ## Network
 

@@ -159,13 +159,28 @@ def scan_item(conn: sqlite3.Connection, r, t) -> dict:
     apps in use draw that as a finished result with nothing to confirm or collect, and an unknown state as bare text."""
     x = scan(conn, r, t)
     x["state"] = "saved" if x["state"] == "pokemon" else x["state"]
+    worn = x.pop("wear")
+    if worn and json.loads(r["wear"])["wear"]:      # they draw the note under the value
+        x["value_note"] = " ".join(s for s in (x["value_note"], worn) if s)
     text = "\n\n".join(s for s in (x["description"], told(x, facts.CARD, t), told(x, facts.SERIES, t)) if s)
     return {k: v for k, v in x.items() if k not in facts.ALL} | {"description": text or None}
 
 
+def wear(r, t) -> str | None:
+    """What was seen on this copy, in one text; None before anyone asked."""
+    if not r["wear"]:
+        return None
+    got = json.loads(r["wear"])
+    if not got["wear"]:
+        return t("wear.none_" + "_".join(got["sides"]))
+    found = [t(f"wear.{s}", kinds=", ".join(t(f"wear.{k}") for at, k in got["wear"] if at == s)) for s in got["sides"]
+             if any(at == s for at, _ in got["wear"])]
+    return " ".join((*found, t("wear.value")))
+
+
 def scan(conn: sqlite3.Connection, r, t) -> dict:
     out = {"id": r["id"], "at": iso(r["at"]), "state": r["state"], "reason": r["reason"], **_none_result(),
-           "language": LANGUAGES[r["language"]] if r["language"] else None, "card": None, "place": place(r)}
+           "language": LANGUAGES[r["language"]] if r["language"] else None, "card": None, "place": place(r), "wear": wear(r, t)}
     out["message"] = t(f"reason.{r['reason']}") if r["reason"] else t(f"state.{r['state']}")
     if r["state"] in ("confirmed", "saved"):
         got = result(conn, r["row"], r["language"], r["variant"], t)

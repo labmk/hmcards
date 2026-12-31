@@ -14,7 +14,7 @@ Only the newest version receives fixes.
 - Children's names, places and collections stay on your server. Only card, set and species
   ids go to the card sources.
 - A photo stays on your server too, unless HMC names a cloud model for `vision.extract`: then a photo in which
-  no card is certain goes to that provider, without its place and time.
+  no card is certain, or that someone checks for wear, goes to that provider, without its place and time.
 - Every route except the health check needs the sign-in token that HMC issues. The app does not start without HMC's keys.
 - A photo is deleted as soon as it is read. A scan is private to the person who made it and ends
   after a day.

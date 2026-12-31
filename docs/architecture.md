@@ -11,7 +11,7 @@
 | TCGdex | card lists, card details with Cardmarket prices, card pictures |
 | PokéAPI | species: names, size, types, evolutions |
 
-Card, set and species ids leave the server, and a photo in which no card is certain, when HMC names a model for it.
+Card, set and species ids leave the server, and a photo in which no card is certain, or that a person checks for wear, when HMC names a model for it.
 A child's name, a place or a collection never does.
 The link on a place opens OpenStreetMap, in the person's browser and only when pressed.
 
@@ -53,6 +53,11 @@ Steps 1 to 4 use no AI service and no graphics card: classical image matching an
    place and time. Read as a card, its name and number are looked up like the words read here, so only a card of the
    catalogue is ever a match. Read as a Pokémon, the name is looked up at PokéAPI and an unknown one is dropped.
    With the model off, busy or silent, the result of steps 1 to 4 stands.
+
+**Wear** is a question of its own (`scans.inspect`), asked only when a person presses it on a confirmed card: up to two
+photos, 1600 pixels long. The model picks from a fixed list of kinds, and anything else is dropped. It warns and
+never changes the value. For: nobody publishes prices by condition here, so a lower number would be made up. The
+warning stays with the scan, since a collection counts all copies of a card in one row.
 
 The index is built from the source's small pictures, none of which is kept, and grows with the catalogue.
 `vocabulary.npz` holds the cluster centres it files points under; it is numbers only, no artwork. Until the

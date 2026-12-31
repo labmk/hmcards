@@ -156,6 +156,23 @@ def confirm(conn: sqlite3.Connection, src, sub: str, id_: str, row: int, languag
                  (row, language, variant, id_))
 
 
+def inspect(conn: sqlite3.Connection, sub: str, id_: str, eye, front: bytes, back: bytes) -> None:
+    """Look at the card for wear, because the person asked: a warning beside the value, never another value. It stays
+    with the scan and is not taken into the collection, where one row counts all copies of a card."""
+    if one(conn, sub, id_)["state"] not in ("confirmed", "saved"):
+        raise errors.Conflict("confirm the card first", "scan.confirm_first")
+    sides = {k: v for k, v in (("front", front), ("back", back)) if v}
+    if not sides:
+        raise errors.Invalid("a photo of the front or the back", "wear.no_photo")
+    try:
+        got = eye.wear(sides)
+    except ValueError:
+        raise errors.Invalid("not a picture this app can open", "scan.not_picture") from None
+    if got is None:
+        raise errors.Conflict("the photos could not be judged", "wear.failed")
+    conn.execute("UPDATE scan SET wear = ? WHERE id = ?", (json.dumps({"sides": list(sides), "wear": got}), id_))
+
+
 def collect(conn: sqlite3.Connection, src, sub: str, id_: str, child: int, count: int = 1, only: int | None = None) -> int:
     """Add the confirmed card to a child's collection, once: the scan is `saved` in the same write."""
     scan = one(conn, sub, id_)
