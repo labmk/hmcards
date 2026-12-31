@@ -49,9 +49,20 @@ def test_the_views_document(client):
     assert all("ru" in entity["title"] for entity in entities)
     assert all("ru" in field["label"] for entity in entities for field in entity["fields"])
     assert all("ru" in action["label"] for entity in entities for action in entity.get("actions", []))
-    assert {item["label"] for entity in entities for action in entity.get("actions", [])
-            for item in action.get("form", [])} == {"Language", "Variant", "Collection", "Photo", "Place",
-                                                    "Number of copies"}
+    forms = [item for entity in entities for action in entity.get("actions", [])
+             for item in action.get("form", [])]
+    assert all(item["labels"]["en"] == item["label"] for item in forms)
+    assert {item["label"]: item["labels"]["ru"] for item in forms} == {
+        "Language": "Язык", "Variant": "Вариант", "Collection": "Коллекция",
+        "Photo": "Фото", "Place": "Место", "Number of copies": "Количество экземпляров",
+    }
+    assert {item["key"]: item["choices"] for item in forms if item["type"] == "enum"} == {
+        "language": [
+            "English", "German", "Italian", "French", "Spanish", "Portuguese", "Japanese",
+            "Korean", "Chinese (traditional)", "Chinese (simplified)", "Thai", "Indonesian",
+        ],
+        "variant": ["normal", "holo", "reverse holo", "first edition"],
+    }
     keys = {e["kind"]: [f["key"] for f in e["fields"]] for e in doc["entities"]}
     for kind, path in (("card", "/api/hm/cards"), ("child", "/api/hm/items/child"), ("scan", "/api/hm/scans")):
         assert set(keys[kind]) >= {k for i in client.get(path).json()["items"] for k in i} - {"id"}

@@ -2,6 +2,10 @@
 
 One section per release, newest first.
 
+## Native form labels (0.06.1)
+
+- Native scan and collection forms show field labels in the household language.
+
 ## Wear warnings (0.06.0)
 
 - A confirmed card can be checked for wear with a photo of its front, its back or both. The result names what is visible, such as worn edges or a crease.
