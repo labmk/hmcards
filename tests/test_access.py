@@ -57,7 +57,10 @@ def test_the_views_document(client):
         "Photo": "Фото", "Place": "Место", "Number of copies": "Количество экземпляров",
     }
     assert {item["key"]: item["choices"] for item in forms if item["type"] == "enum"} == {
-        "language": ["English", "German", "Italian", "French", "Spanish", "Portuguese", "Japanese"],
+        "language": [
+            "English", "German", "Italian", "French", "Spanish", "Portuguese", "Japanese",
+            "Korean", "Chinese (traditional)", "Chinese (simplified)", "Thai", "Indonesian",
+        ],
         "variant": ["normal", "holo", "reverse holo", "first edition"],
     }
     keys = {e["kind"]: [f["key"] for f in e["fields"]] for e in doc["entities"]}

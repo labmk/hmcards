@@ -20,11 +20,14 @@ app. An admin of the app sees every collection.
 | `HMCARDS_HMC_JWKS`, `HMCARDS_HMC_AUD` | HMC's public key and this app's audience |
 | `HMCARDS_MODELS` | the folder of the text models, `/app/models` in the image |
 
-There are no settings.
+One setting, held in HMC: `ai_vision`, the picture model of the purpose `vision.extract`. `none` turns it off: photos then
+stay on the server, and only cards are recognised. Each photo without a certain card is one metered call,
+and so is each check for wear.
 
 ## Network
 
-Outgoing HTTPS to `api.tcgdex.net`, `assets.tcgdex.net` and `pokeapi.co`. Nothing else.
+Outgoing HTTPS to `api.tcgdex.net`, `assets.tcgdex.net` and `pokeapi.co`. Photos for the picture model go to HMC, which
+calls the provider. Nothing else.
 
 ## Backup and restore
 

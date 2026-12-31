@@ -13,6 +13,7 @@ The app also vendors ui/hm-bar.js, ui/hm-bar.css, design/tokens.css and design/p
 hmcards/static/ (the screens use the primitives; design/vendored.map is the kit's own registry); those
 four are not re-copied by this pin.
 ui/bars.py (as hmcards/bars.py), ui/bars.css and ui/bars.js come from hmkit 7.55.0, ui/icons.json with them.
+tools/hmai.py is copied to hmcards/ from hmkit 7.62.4: it runs in the image. Never edit it.
 
 The views schema, contract spec and hmcontract.py are pinned to HMKit 7.62.3
 @ 2b51e47 for localized action inputs. The app declares contract 2.36.

@@ -16,10 +16,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from . import catalogue, collection, describe, errors, facts, i18n, mount, photo, scans, source, sso, views
+from . import catalogue, collection, describe, errors, export, facts, i18n, mount, photo, scans, source, sso, views
 from .bars import Bars
 
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
@@ -75,7 +75,7 @@ def headers(app: FastAPI) -> None:
         return resp
 
 
-def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
+def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) -> None:
     def url(path: str) -> str:
         return f"{base}/{path.lstrip('/')}"
 
@@ -233,7 +233,8 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
                        f'{p["lon"]}" target="_blank" rel="noopener noreferrer">{p["lat"]:.4f}, {p["lon"]:.4f}</a></dd>' for p in [x["place"]] if p)
         return (f'<div class="result">{img(x, True)}<div class="grow"><h2 class="title">{_e(x["title"])}</h2>'
                 + (f'<p class="notice">{_e(x["shown_as"])}</p>' if x["shown_as"] else "")
-                + (f'<p class="worth{" old" if x["outdated"] else ""}">{_e(x["value"])}</p>{note}' if x["value"] else "") +
+                + (f'<p class="worth{" old" if x["outdated"] else ""}">{_e(x["value"])}</p>{note}' if x["value"] else "")
+                + (f'<p class="notice" role="status">{_e(x["wear"])}</p>' if x.get("wear") else "") +
                 f'<p class=\"about\">{_e(x["description"] or t("describe.none"))}</p>'
                 f'<dl class="facts">{"".join(f"<dt>{_e(k)}</dt><dd>{_e(v)}</dd>" for k, v in rows if v)}{spot}</dl>'
                 + told(t, x) + "</div></div>")
@@ -252,6 +253,17 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
                     f'<noscript><button class="btn">{_e(t("scan.send"))}</button></noscript></form>')
         return f'<div class="shoot">{one("camera", " capture=\"environment\"")}{one("library", "")}</div>'
 
+    def condition(t, sid: str) -> str:
+        """The look for wear (its answer stands under the value), only with a picture model and only when pressed. One button for both photos, so app.js does not
+        send the form when the first is there."""
+        if not (eye and eye.on()):
+            return ""
+        fields = "".join(f'<div class="field"><label for="{s}">{_e(t(f"wear.photo_{s}"))}</label>'
+                         f'<input id="{s}" name="{s}" type="file" accept="{",".join(scans.ACCEPTS)}"></div>' for s in ("front", "back"))
+        return (f'<section><h2>{_e(t("wear.title"))}</h2>'
+                f'<form method="post" action="{url(f"scans/{sid}/wear")}" enctype="multipart/form-data">{fields}'
+                f'<p class="hint">{_e(t("wear.lead"))}</p><button class="btn">{_e(t("wear.check"))}</button></form></section>')
+
     # --- scan ------------------------------------------------------------------------------------
 
     @r.get("/scan", response_class=HTMLResponse)
@@ -261,7 +273,8 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
         with own() as conn:
             ready = catalogue.ready(conn)
         return page(t, t("scan.title"), (photo_form(t) if ready else f'<p class="notice">{_e(t("scan.not_ready"))}</p>')
-                    + f'<p class="meta">{_e(t("scan.lead"))}</p>', back="", **message(t, request))
+                    + f'<p class="meta">{_e(t("scan.lead"))}</p>'
+                    + (f'<p class="meta">{_e(t("scan.lead_pokemon"))}</p>' if eye and eye.on() else ""), back="", **message(t, request))
 
     @r.get("/scans", response_class=HTMLResponse)
     def scans_page(request: Request, sub: str = Depends(person)):
@@ -274,8 +287,9 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
                            f'<span class="meta">{_e(x["message"])}</span></span>'
                            + (f'<span class="tile-worth">{_e(views.value.euro(x["cents"], t.lang))}</span>' if x["cents"] is not None else "") + "</a></li>" for x in some)
             return f'<section><h2 class="group" data-context="{_e(name)}">{_e(name)}</h2><ul class="list">{rows}</ul></section>' if some else ""
-        waiting, added = [x for x in got if x["state"] != "saved"], [x for x in got if x["state"] == "saved"]
-        body = (group("scans.waiting", waiting) + group("scans.added", added) + f'<p class="hint">{_e(t("scan.recent_lead"))}</p>' if got
+        waiting, added, seen = ([x for x in got if x["state"] not in ("saved", "pokemon")], [x for x in got if x["state"] == "saved"],
+                                [x for x in got if x["state"] == "pokemon"])
+        body = (group("scans.waiting", waiting) + group("scans.added", added) + group("scans.pokemon", seen) + f'<p class="hint">{_e(t("scan.recent_lead"))}</p>' if got
                 else nothing(t, t("scans.none"), t("scan.lead")))
         b = bars(t)
         return page(t, t("nav.scans"), body, section="scans", place="scans", context=t("scans.last_day"), corner=camera(t),
@@ -296,7 +310,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
 
         def run():
             with own() as conn:
-                sid = scans.new(conn, src, data_dir, sub, data, place=photo.place(data) or scans.place(spot if isinstance(spot, str) else ""))
+                sid = scans.new(conn, src, data_dir, sub, data, place=photo.place(data) or scans.place(spot if isinstance(spot, str) else ""), eye=eye)
                 got = scans.one(conn, sub, sid)
                 scans.ahead(own, src, json.loads(got["matches"]), got["language"])
                 return sid
@@ -315,13 +329,22 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
                 return gone(t)
             x, q = views.scan(conn, row, t), q.strip()[:200]
             kids = collection.children(conn, request.state.only)
-            found = views.matches(conn, row, q, t) if q or row["state"] not in ("confirmed", "saved") else []
+            found = views.matches(conn, row, q, t) if q or row["state"] not in ("confirmed", "saved", "pokemon") else []
+            kinds = scans.species(conn, row) if row["state"] == "pokemon" and not q else []
             # the best match says at once what it is; its value waits until the person confirmed it
             best = found[0] if found and not q else None
             says = told(t, views.result(conn, number(best["id"].rpartition("-")[2]), views.code(views.LANGUAGES, best["language"]), None, t)) if best else ""
         back = "scans"
         if row["state"] == "retake":
             return page(t, t("scan.retake"), f'<p class="notice">{_e(x["message"])}</p>{photo_form(t)}', back=back)
+        if kinds:
+            others = "".join(f'<button class="btn" name="dex" value="{k["id"]}">{_e(views.called(k, t))}</button>' for k in kinds[1:])
+            after = (f'<section><h2>{_e(t("scan.others"))}</h2><form method="post" action="{url(f"scans/{sid}/species")}" class="inline">{others}</form></section>'
+                     if others else "")
+            after += (f'<div class="actions"><a class="btn btn-primary" href="{url("scan")}" data-camera>{_e(t("scan.next"))}</a>'
+                      f'<a class="btn" href="{url(f"scans/{sid}")}?q={quote(kinds[0]["names"]["en"])}">{_e(t("scan.is_card"))}</a>{button(t, f"scans/{sid}/end", "scan.end")}</div>')
+            return page(t, x["title"], f'<p class="meta">{_e(t("state.pokemon"))}</p>' + details(t, x | {"_language": None, "_variant": None}) + after,
+                        back=back, corner=quick(t), **message(t, request))
         if row["state"] in ("confirmed", "saved") and not q:
             end = button(t, f"scans/{sid}/end", "scan.end")
             if row["state"] == "saved":
@@ -337,7 +360,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
                          + (f'<form method="post" action="{url(f"scans/{sid}/collect")}" class="inline">{picks}</form>' if kids
                             else f'<p>{_e(t("child.first"))}</p>')
                          + f'<div class="actions">{end}<a class="btn" href="{url(f"scans/{sid}")}?q={quote(x["title"])}">{_e(t("scan.other"))}</a></div></section>')
-            return page(t, x["title"], details(t, shown(x, row, t)) + after, back=back, corner=quick(t), **message(t, request))
+            return page(t, x["title"], details(t, shown(x, row, t)) + after + condition(t, sid), back=back, corner=quick(t), **message(t, request))
         rows = "".join(f'<li><a class="row-link" href="{url(f"scans/{sid}/card/" + m["id"].rpartition("-")[2])}">{img(m)}<span><strong>{_e(m["title"])}</strong>'
                        f'<span class="meta">{_e(m["line"])}</span>' + (f'<br><span class="meta">{_e(m["alongside"])}</span>' if m["alongside"] else "")
                        + '</span></a></li>' for m in found)
@@ -374,6 +397,16 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
                 + f'<p class="hint">{_e(t("variant.help"))}</p><button class="btn btn-primary">{_e(t("scan.confirm"))}</button></form>{says}</div></div>')
         return page(t, m["title"], body, back=f"scans/{sid}", **message(t, request))
 
+    @r.post("/scans/{sid}/species")
+    async def scan_species(sid: str, request: Request, sub: str = Depends(poster)):
+        f = await form(request)
+        try:
+            with own() as conn:
+                scans.choose(conn, sub, sid, number(f.get("dex")))
+        except errors.NotFound:
+            return gone(lang(request))
+        return go(f"scans/{sid}")
+
     @r.post("/scans/{sid}/confirm")
     async def confirm(sid: str, request: Request, sub: str = Depends(poster)):
         f = await form(request)
@@ -384,6 +417,26 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
         try:
             await run_in_threadpool(run)
         except (errors.Invalid, errors.Conflict, errors.NotFound) as e:
+            return refused(f"scans/{sid}", e)
+        return go(f"scans/{sid}")
+
+    @r.post("/scans/{sid}/wear")
+    async def scan_wear(sid: str, request: Request, sub: str = Depends(poster)):
+        if int(request.headers.get("content-length") or 0) > 2 * scans.MAX_BYTES + 64 * 1024:
+            return go(f"scans/{sid}", error="scan.too_large")
+        sent = await request.form(max_part_size=scans.MAX_BYTES + 1)
+        front, back = [b"" if f is None or isinstance(f, str) else await f.read() for f in (sent.get("front"), sent.get("back"))]
+        if max(len(front), len(back)) > scans.MAX_BYTES:
+            return go(f"scans/{sid}", error="scan.too_large")
+
+        def run():
+            with own() as conn:
+                scans.inspect(conn, sub, sid, eye, front, back)
+        try:
+            await run_in_threadpool(run)
+        except errors.NotFound:
+            return gone(lang(request))
+        except (errors.Invalid, errors.Conflict) as e:
             return refused(f"scans/{sid}", e)
         return go(f"scans/{sid}")
 
@@ -444,6 +497,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
         if types:
             menu += b.RULE + b.link(t("type.any"), here(type=""), on=not type) + "".join(
                 b.link(describe.types({"types": [x]}, t.lang), here(type=x), on=x == type) for x in types)
+        menu += b.RULE + b.link(t("act.export"), url(f"export?child={at['id']}"))
         others = [k for k in kids if k["id"] != at["id"]]
         acts = ((f'<button type="button" data-act="move" disabled>{_e(t("act.move"))}</button>' if others else "")
                 + f'<button type="button" class="danger" data-act="remove" disabled>{_e(t("act.remove"))}</button>')
@@ -464,6 +518,21 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
                     find=b.find(url("search"), t("search.cards"), close=url(f"?child={at['id']}"), hidden=[("child", at["id"])]), **message(t, request))
         resp.set_cookie(f"{mount.NAME}_child", str(at["id"]), max_age=365 * 86400, path=(base or "") + "/", httponly=True, samesite="lax")
         return resp
+
+    @r.get("/export")
+    def export_page(request: Request, child: str = "", sub: str = Depends(person)):
+        """One collection as a CSV file, for whoever may see it."""
+        t = lang(request)
+        try:
+            with own() as conn:
+                at = collection.child(conn, number(child), request.state.only)
+                data = export.table(collection.whole(conn, at["id"], request.state.only), t, lambda ts: views.iso(ts)[:10])
+        except errors.NotFound:
+            return gone(t)
+        name = quote(f"{mount.DISPLAY} {at['name']}.csv", safe="")
+        return Response(data, media_type="text/csv; charset=utf-8", headers={
+            "Content-Disposition": f"attachment; filename=\"collection.csv\"; filename*=UTF-8''{name}", "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"})
 
     @r.get("/search", response_class=HTMLResponse)
     def search_page(request: Request, q: str = "", child: str | None = None, sub: str = Depends(person)):
@@ -618,5 +687,6 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path) -> None:
                 f'<dd id="about-version" data-health="{_e(url("healthz"))}">{_e(VERSION)}</dd><dt>{_e(t("about.running"))}</dt>'
                 f'<dd id="about-mode" data-installed="{_e(t("about.installed"))}">{_e(t("about.browser"))}</dd>'
                 f'<dt>{_e(t("about.data"))}</dt><dd>{_e(data)}</dd></dl>'
-                f'<h2>{_e(t("about.help"))}</h2><ul class="help">{help_}</ul><p class="hint">{sources}</p><p class="hint">{_e(t("about.privacy"))}</p>')
+                f'<h2>{_e(t("about.help"))}</h2><ul class="help">{help_}</ul><p class="hint">{sources}</p><p class="hint">{_e(t("about.privacy"))}</p>'
+                + (f'<p class="hint">{_e(t("about.model"))}</p>' if eye and eye.on() else f'<p class="hint">{_e(t("about.photos"))}</p>'))
         return page(t, t("about.title", app=mount.DISPLAY), body, back="")

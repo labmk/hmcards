@@ -41,6 +41,8 @@ SAYS = {
     "es": ("debilidad", "resistencia", "retirada", "dano", "rival", "energia", "evoluciona", "carta", "ilus"),
     "pt": ("fraqueza", "resistencia", "recuo", "dano", "oponente", "energia", "evolui", "carta", "baralho"),
 }
+# the same common words of a card in simplified and in traditional characters
+SIMPLE, FULL = set("宝梦进伤击对战张阶这场选择将"), set("寶夢進傷擊對戰張階這場選擇將")
 STAGE = re.compile(r"^(basic|basis|base|basico|stage ?[12]|phase ?[12]|fase ?[12]|stufe ?[12]|niveau ?[12]|estagio ?[12]|trainer|"
                    r"dresseur|entrenador|allenatore|treinador|item|supporter|vmax|vstar)\s*", re.I)
 POINTS = re.compile(r"\b(hp|kp|pv|ps)\s*\d{2,3}\b|\b\d{2,3}\s*(hp|kp|pv|ps)\b|\d{2,3}$|\d", re.I)
@@ -66,6 +68,8 @@ def language(lines) -> str | None:
     kana = sum(1 for ch in text if "぀" <= ch <= "ヿ")
     if kana > 8:
         return "ja"
+    if sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff") > 20:      # Chinese: characters and no kana
+        return "zh-cn" if sum(ch in SIMPLE for ch in text) > sum(ch in FULL for ch in text) else "zh-tw"
     words = unicodedata.normalize("NFD", text.lower())
     words = "".join(ch for ch in words if not unicodedata.combining(ch))
     score = {k: sum(words.count(w) for w in v) for k, v in SAYS.items()}
@@ -131,7 +135,7 @@ def _candidates(conn: sqlite3.Connection, lines, seen: tuple = (), anywhere: boo
         exact = any(r["num"] == n and r["official"] == of for n, of in pairs)
         alone = not exact and (r["num"] in lone or any(r["num"] == n for n, _ in pairs))
         score = name * 0.5 + (45 if exact else 14 if alone else 0) + (4 if r["lang"] == lang else 0)
-        if (r["lang"] == "ja") != (lang == "ja") and lang:
+        if lang and (r["lang"] in source.ASIAN) != (lang in source.ASIAN):
             score -= 25
         old = held.get(r["id"])
         if old is None or score > old["score"]:
@@ -258,6 +262,22 @@ def _read(conn: sqlite3.Connection, src, folder: Path, img, hits) -> tuple[list[
     sure = not whole and top["total"] - second >= 10 and (
         (top["exact"] and top["name"] >= 80) or (top["alike"] >= 40 and (top["exact"] or top["name"] >= 80)))
     return found[:3], sure
+
+
+def told(conn: sqlite3.Connection, card: dict, found: list[dict]) -> tuple[list[dict], bool]:
+    """The matches when the household's picture model has read the card too (eye.py). Its words are looked up like the
+    ones read here, so a card the catalogue does not hold is never shown. An agreeing number and name go first and are
+    certain when one card alone has them; a name alone only adds to what was found."""
+    lines = [reader.Line(card["name"], 0.4, 0.05)]
+    if card["number"]:
+        lines.append(reader.Line(f"{card['number']}/{card['size']:03}" if card["size"] else card["number"], 0.1, 0.95))
+    said = [c for c in _candidates(conn, lines) if c["name"] >= 80 or c["exact"]]
+    for c in said:                        # the edition in the language the model read
+        c["row"] = held["row"] if (held := catalogue.of(conn, c["id"]).get(card["language"])) else c["row"]
+        c["lang"] = card["language"] if card["language"] in source.LANGUAGES else None
+    both = [c for c in said if c["exact"] and c["name"] >= 80]
+    order = [*both, *found, *said]
+    return list({c["id"]: c for c in reversed(order)}[i] for i in dict.fromkeys(c["id"] for c in order))[:3], len(both) == 1
 
 
 class NoMatch(Exception):

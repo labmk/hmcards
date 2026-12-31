@@ -33,6 +33,26 @@ points and attacks.
 - **Reverse holo**: the card shines everywhere but the picture.
 - **First edition**: the card carries a small 1 beside the picture.
 
+## Scan a Pokémon that is no card
+
+Photograph a soft toy, a figure, a drawing or the television in the same way. The result names the
+Pokémon with its description, its size, its evolutions and its stories from the series. It has no
+value and goes into no collection. When several Pokémon fit or are in the photo, the others stand
+below; press one to see it. If it was a card after all, press **It is a card** and search.
+
+This needs a picture model, which an admin chooses in HMC. The same model helps with a card that is
+not recognised for certain, for example a damaged one. Besides photos you check for wear, only such photos are sent to it, without their place and
+time; it may be a cloud service. About says whether it is on.
+
+## Check a card for wear
+
+On the page of a confirmed card, under **Condition**, choose a photo of the front, the back or both and press
+**Check for wear**. The result names what is visible: worn edges or corners, a crease, a bend, scratches, a stain, a
+tear or writing. It is a warning, not a grade, and the value stays the same: it does not take wear into account.
+
+This needs the picture model too, and both photos are sent to it, without their place and time. The
+warning stays with the scan for a day and is not kept in the collection.
+
 ## Search when no match is right
 
 If none of the matches is right, search by name or by the card number, for example `58/102`.
@@ -66,7 +86,7 @@ permission a scan has no place.
 
 ## How long a scan stays
 
-**Scans** lists the ones that are not in a collection yet first. A scan is private to you, is never
+**Scans** lists the ones that are not in a collection yet first, and Pokémon that are no card last. A scan is private to you, is never
 saved by itself and disappears after a day. The photo is deleted as soon as it is read.
 
 ## Add a card to a collection
@@ -94,6 +114,12 @@ The same card in the same language and variant is counted, not listed twice.
   knows.
 - The header shows the number of cards and their approximate value; the full line stands below the
   cards.
+
+## Export a collection
+
+The button beside **Select** also has **Export as a table**: a CSV file of the open collection for
+Excel, Numbers or Google Sheets, with name, set, number, language, variant, copies and the value of
+one copy with its date.
 
 ## Change, move or remove cards
 

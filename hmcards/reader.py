@@ -1,5 +1,5 @@
-"""The words on a card, read on this server: PP-OCRv5 through RapidOCR (Apache-2.0, onnxruntime). No
-photo leaves the house. One recogniser reads the Latin and the Japanese script. The three model files are in the
+"""The words on a card, read on this server: PP-OCRv5 through RapidOCR (Apache-2.0, onnxruntime). Nothing
+is sent anywhere for it. One recogniser reads the Latin and the Japanese script. The three model files are in the
 image, fetched at build by hash (Dockerfile), never at run time.
 
 `rapidocr` is imported inside the loader, so the app and its tests run without it (`use`).

@@ -34,6 +34,12 @@ def children(conn: sqlite3.Connection, only: int | None = None, empty: bool = Tr
                         "HAVING ?2 OR h.id = ?1 OR NOT h.signs_in OR COUNT(c.id) ORDER BY h.pos, h.id", (only, empty)).fetchall()
 
 
+def whole(conn: sqlite3.Connection, id_: int, only: int | None = None) -> list[sqlite3.Row]:
+    """Every card of one collection, by set and number, for the export."""
+    child(conn, id_, only)
+    return conn.execute("SELECT * FROM card WHERE child = ? ORDER BY set_name, CAST(number AS INTEGER), number, id", (id_,)).fetchall()
+
+
 def child(conn: sqlite3.Connection, id_: int, only: int | None = None) -> sqlite3.Row:
     r = conn.execute(CHILD + "WHERE h.id = ? GROUP BY h.id", (id_,)).fetchone()
     if r is None or only not in (None, id_):

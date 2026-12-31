@@ -14,7 +14,8 @@ from datetime import datetime, timezone
 from . import catalogue, collection, describe, errors, facts, i18n, mount, scans, value
 from .collection import uri
 
-LANGUAGES = {"en": "English", "de": "German", "it": "Italian", "fr": "French", "es": "Spanish", "pt": "Portuguese", "ja": "Japanese"}
+LANGUAGES = {"en": "English", "de": "German", "it": "Italian", "fr": "French", "es": "Spanish", "pt": "Portuguese", "ja": "Japanese",
+             "ko": "Korean", "zh-tw": "Chinese (traditional)", "zh-cn": "Chinese (simplified)", "th": "Thai", "id": "Indonesian"}
 VARIANTS = {"normal": "normal", "holo": "holo", "reverse": "reverse holo", "first": "first edition"}
 LAYOUT = f"custom:{mount.NAME}.scan"
 
@@ -128,18 +129,21 @@ def day(at: str, t) -> str:
     return f"{int(d)}.{int(m)}.{y}" if t.lang == "de" else at
 
 
+def size(kind: dict | None, t) -> dict:
+    return {k: describe.number(kind[f] / 10, t.lang) + unit if kind else None
+            for k, f, unit in (("height", "height_dm", " m"), ("weight", "weight_hg", " kg"))}
+
+
 def result(conn: sqlite3.Connection, row: int, language: str, variant: str | None, t) -> dict:
     """The card in full, from the held copies: a page never waits for the source. No variant before it is confirmed."""
     card = catalogue.one(conn, row)
     shown, exact = catalogue.closest(conn, card, language)
     detail = scans.english(conn, None, shown)
     kind = scans.facts(conn, None, shown, detail)
-    size = {k: describe.number(kind[f] / 10, t.lang) + unit for k, f, unit in (("height", "height_dm", " m"), ("weight", "weight_hg", " kg"))} \
-        if kind else {"height": None, "weight": None}
     return {"shown": shown, "alongside": collection.alongside(conn, shown), "set": shown["set_name"],
             "number": catalogue.printed_number(shown), "language": LANGUAGES[language], "variant": VARIANTS.get(variant),
             "shown_as": None if exact else t("lang.closest", wanted=t(f"lang.{language}"), shown=t(f"lang.{shown['lang']}")),
-            "types": describe.types(kind, t.lang), **size, "evolution": describe.stages(kind, t.lang),
+            "types": describe.types(kind, t.lang), **size(kind, t), "evolution": describe.stages(kind, t.lang),
             "description": describe.text(detail, kind, t.lang), "kind": facts.kind(kind, t),
             **facts.card(scans.played(conn, shown, t.lang), t), **facts.series(kind, t)}
 
@@ -159,15 +163,32 @@ def told(x: dict, names: tuple, t) -> str:
 
 def scan_item(conn: sqlite3.Connection, r, t) -> dict:
     """A scan for the phones. Their scan page prints the description and no field it does not know, so the
-    facts are part of that text and not fields beside it."""
+    facts are part of that text and not fields beside it. A Pokémon that is no card goes out as `saved` without a card: the
+    apps in use draw that as a finished result with nothing to confirm or collect, and an unknown state as bare text."""
     x = scan(conn, r, t)
+    x["state"] = "saved" if x["state"] == "pokemon" else x["state"]
+    worn = x.pop("wear")
+    if worn and json.loads(r["wear"])["wear"]:      # they draw the note under the value
+        x["value_note"] = " ".join(s for s in (x["value_note"], worn) if s)
     text = "\n\n".join(s for s in (x["description"], told(x, facts.CARD, t), told(x, facts.SERIES, t)) if s)
     return {k: v for k, v in x.items() if k not in facts.ALL} | {"description": text or None}
 
 
+def wear(r, t) -> str | None:
+    """What was seen on this copy, in one text; None before anyone asked."""
+    if not r["wear"]:
+        return None
+    got = json.loads(r["wear"])
+    if not got["wear"]:
+        return t("wear.none_" + "_".join(got["sides"]))
+    found = [t(f"wear.{s}", kinds=", ".join(t(f"wear.{k}") for at, k in got["wear"] if at == s)) for s in got["sides"]
+             if any(at == s for at, _ in got["wear"])]
+    return " ".join((*found, t("wear.value")))
+
+
 def scan(conn: sqlite3.Connection, r, t) -> dict:
     out = {"id": r["id"], "at": iso(r["at"]), "state": r["state"], "reason": r["reason"], **_none_result(),
-           "language": LANGUAGES[r["language"]] if r["language"] else None, "card": None, "place": place(r)}
+           "language": LANGUAGES[r["language"]] if r["language"] else None, "card": None, "place": place(r), "wear": wear(r, t)}
     out["message"] = t(f"reason.{r['reason']}") if r["reason"] else t(f"state.{r['state']}")
     if r["state"] in ("confirmed", "saved"):
         got = result(conn, r["row"], r["language"], r["variant"], t)
@@ -178,9 +199,26 @@ def scan(conn: sqlite3.Connection, r, t) -> dict:
         if r["card"] and conn.execute("SELECT 1 FROM card WHERE id = ?", (r["card"],)).fetchone():
             out["card"] = uri("card", r["card"])
         return out
+    if r["state"] == "pokemon":
+        return out | pokemon(conn, scans.species(conn, r), t)
     first = catalogue.many(conn, json.loads(r["matches"])[:1])
     return out | {"title": first[0]["name"] if first and r["state"] == "matches" else t("scan.one"),
                   **pictures(first[0] if first else None)}
+
+
+def called(kind: dict, t) -> str:
+    return kind["names"].get(t.lang, kind["names"]["en"])
+
+
+def pokemon(conn: sqlite3.Connection, kinds: list[dict], t) -> dict:
+    """The result for a photo of a Pokémon that is no card: what a card's result says of its species, and no value."""
+    first, others = kinds[0], [called(x, t) for x in kinds[1:]]
+    names = [n for n in dict.fromkeys(first["names"].values()) if n != called(first, t)]
+    return {"title": called(first, t), "alongside": " / ".join(names) or None, **size(first, t), "kind": facts.kind(first, t),
+            "types": describe.types(first, t.lang), "evolution": describe.stages(first, t.lang),
+            "description": describe.text(None, first, t.lang), **facts.series(first, t),
+            **pictures(catalogue.picture_of(conn, first["names"]["en"])),
+            "message": t("state.pokemon") + (" " + t("scan.also", names=", ".join(others)) if others else "")}
 
 
 def match(conn: sqlite3.Connection, scan_row, card, t, names: tuple = ()) -> dict:

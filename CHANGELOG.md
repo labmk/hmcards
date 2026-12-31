@@ -2,9 +2,26 @@
 
 One section per release, newest first.
 
-## Native form labels (0.03.9)
+## Native form labels (0.06.1)
 
-- Show translated scan and collection form labels in compatible native apps.
+- Native scan and collection forms show field labels in the household language.
+
+## Wear warnings (0.06.0)
+
+- A confirmed card can be checked for wear with a photo of its front, its back or both. The result names what is visible, such as worn edges or a crease.
+- The value stays the same and says that it does not take wear into account.
+- The check needs the picture model chosen in HMC, and sends these photos only when it is pressed.
+
+## Asian languages and export (0.05.0)
+
+- Cards printed in Korean, Chinese, Thai and Indonesian are known, as far as the card database lists them.
+- A collection can be exported as a table for a spreadsheet.
+
+## A Pokémon by its photo (0.04.0)
+
+- A photo of a soft toy, a figure, the television or a drawing names the Pokémon, with its description, size, evolutions and stories. It has no value.
+- A card that is not recognised for certain is read a second time by the picture model chosen in HMC.
+- Photos without a certain card go to that model, which may be a cloud service. Set it to none in HMC to keep every photo at home.
 
 ## Documentation (0.03.8)
 

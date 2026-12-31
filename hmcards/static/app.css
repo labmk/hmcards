@@ -31,6 +31,7 @@ h2 { font-size: var(--text-md); }
 .actions form { margin: 0; }
 .inline { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; margin: 0; }
 .inline .field { margin: 0; }
+.field input[type=file] { padding-block: var(--space-2); }
 .grow { flex: 1; min-width: 12rem; }
 section + section { margin-top: var(--space-5); }
 .check { display: flex; gap: var(--space-2); align-items: center; min-height: var(--control-h);

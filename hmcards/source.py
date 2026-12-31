@@ -9,7 +9,7 @@ the four methods and the shapes below; a second source is a second class and one
 - `species(key)`: height, weight, types, kind, colour, habitat and the line of evolution of one species.
 - `picture(url)`: the bytes of a card picture.
 
-Only card and species ids are sent. No photo, no name of a person, no collection leaves the house.
+Only card and species ids are sent. No name of a person, no collection leaves the house.
 """
 from __future__ import annotations
 
@@ -17,7 +17,8 @@ import re
 
 import httpx
 
-LANGUAGES = ("en", "de", "it", "fr", "es", "pt", "ja")
+LANGUAGES = ("en", "de", "it", "fr", "es", "pt", "ja", "ko", "zh-tw", "zh-cn", "th", "id")     # Dutch, Polish and Russian: TCGdex lists no card
+ASIAN = ("ja", "ko", "zh-tw", "zh-cn", "th", "id")       # printed in the Japanese sets, not in the western ones
 TCGDEX = "https://api.tcgdex.net/v2"
 ASSETS = "https://assets.tcgdex.net/"
 POKEAPI = "https://pokeapi.co/api/v2"

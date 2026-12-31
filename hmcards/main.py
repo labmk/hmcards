@@ -22,7 +22,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import carried, catalogue, db, errors, hmstate, idempotency, mount, people, reader, recognize, source, sso, sync, views, web
+from . import carried, catalogue, db, errors, eye, hmstate, idempotency, mount, people, reader, recognize, source, sso, sync, views, web
 from .worker import Worker
 
 VERSION = web.VERSION   # one reader of the file (web.py), so About and the contract state the same number
@@ -31,7 +31,7 @@ REGRANT = "hm_regrant"
 
 
 def create_app(data_dir: str | Path | None = None, jwks: dict | None = None, aud: str | None = None,
-               base_path: str | None = None, src=None, worker: bool = True, state=None) -> FastAPI:
+               base_path: str | None = None, src=None, worker: bool = True, state=None, ai=None) -> FastAPI:
     data_dir = Path(data_dir or os.environ.get("HMCARDS_DATA", "/data"))
     data_dir.mkdir(parents=True, exist_ok=True)
     if jwks is None and os.environ.get("HMCARDS_HMC_JWKS"):
@@ -59,6 +59,7 @@ def create_app(data_dir: str | Path | None = None, jwks: dict | None = None, aud
 
     state = state or hmstate.from_env("HMCARDS", mount.NAME)
     house = people.Household(state)
+    sees = eye.Eye(state, ai)
     job = Worker(own, src, data_dir, reader.warm)
 
     @asynccontextmanager
@@ -155,7 +156,9 @@ def create_app(data_dir: str | Path | None = None, jwks: dict | None = None, aud
             "anonymous": False,
             "sso": {"accepts": "hm-access/1"},
             "storage": {"data": "/data"},
-            "settings": [],
+            "settings": eye.settings(),
+            # The household's picture model, through HMC's gateway (eye.py); the app holds no key.
+            "ai": {"purposes": [eye.PURPOSE], "gateway": True},
             "entities": ["scan", "match", "card", "child"],
             "views": "api/hm/views",
             # The collections, carried by the phone (hmcards/carried.py), and the staged photo of a scan.
@@ -183,7 +186,7 @@ def create_app(data_dir: str | Path | None = None, jwks: dict | None = None, aud
             raise HTTPException(502, "the picture could not be fetched")
         return FileResponse(file, media_type="image/webp", headers={"Cache-Control": "private, max-age=604800"})
 
-    sync.routes(r, person, own, src, data_dir)
+    sync.routes(r, person, own, src, data_dir, sees)
 
     def caller(request: Request) -> str | None:
         try:
@@ -192,7 +195,7 @@ def create_app(data_dir: str | Path | None = None, jwks: dict | None = None, aud
             return None
 
     app.add_middleware(idempotency.Idempotency, base=base, own=own, person=caller)
-    web.routes(r, own, base, person, src, data_dir)
+    web.routes(r, own, base, person, src, data_dir, sees)
     app.include_router(r, prefix=base)
     app.mount(f"{base}/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
     web.headers(app)
