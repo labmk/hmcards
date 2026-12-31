@@ -13,7 +13,9 @@ The card pictures above are invented drawings.
 ## Check a card
 
 - Choose from up to three matches or search by name or number.
-- Identify cards printed in English, German, Italian, French, Spanish, Portuguese or Japanese.
+- Identify cards printed in English, German, Italian, French, Spanish, Portuguese, Japanese,
+  Korean, Chinese, Thai or Indonesian.
+- Export a collection as a table for a spreadsheet.
 - Photograph a soft toy, a figure or the television and read which Pokémon it is.
 - Check the price source and date. Cards without a quote show **No price available**.
 - Read a short Pokémon description in German or English and browse saved collections offline in the mobile apps.

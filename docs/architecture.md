@@ -26,6 +26,7 @@ The link on a place opens OpenStreetMap, in the person's browser and only when p
 | `reader.py` | reads the words on the card with PP-OCRv5 on this server |
 | `recognize.py` | picture and words against the catalogue: up to three matches, and whether it is sure |
 | `eye.py`, `hmai.py` | asks HMC's gateway what is in a photo, and checks the answer; `hmai.py` is hmkit's client, never edited here |
+| `export.py` | a collection as a CSV file |
 | `value.py` | picks the price of the confirmed variant and says what it does not tell apart |
 | `describe.py` | composes the description from facts; no official text is used |
 | `facts.py` | the card's values in the game, and the fights and friends of `stories.json` |

@@ -17,7 +17,8 @@ import re
 
 import httpx
 
-LANGUAGES = ("en", "de", "it", "fr", "es", "pt", "ja")
+LANGUAGES = ("en", "de", "it", "fr", "es", "pt", "ja", "ko", "zh-tw", "zh-cn", "th", "id")     # Dutch, Polish and Russian: TCGdex lists no card
+ASIAN = ("ja", "ko", "zh-tw", "zh-cn", "th", "id")       # printed in the Japanese sets, not in the western ones
 TCGDEX = "https://api.tcgdex.net/v2"
 ASSETS = "https://assets.tcgdex.net/"
 POKEAPI = "https://pokeapi.co/api/v2"

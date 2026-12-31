@@ -16,10 +16,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from . import catalogue, collection, describe, errors, facts, i18n, mount, photo, scans, source, sso, views
+from . import catalogue, collection, describe, errors, export, facts, i18n, mount, photo, scans, source, sso, views
 from .bars import Bars
 
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
@@ -465,6 +465,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
         if types:
             menu += b.RULE + b.link(t("type.any"), here(type=""), on=not type) + "".join(
                 b.link(describe.types({"types": [x]}, t.lang), here(type=x), on=x == type) for x in types)
+        menu += b.RULE + b.link(t("act.export"), url(f"export?child={at['id']}"))
         others = [k for k in kids if k["id"] != at["id"]]
         acts = ((f'<button type="button" data-act="move" disabled>{_e(t("act.move"))}</button>' if others else "")
                 + f'<button type="button" class="danger" data-act="remove" disabled>{_e(t("act.remove"))}</button>')
@@ -485,6 +486,21 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                     find=b.find(url("search"), t("search.cards"), close=url(f"?child={at['id']}"), hidden=[("child", at["id"])]), **message(t, request))
         resp.set_cookie(f"{mount.NAME}_child", str(at["id"]), max_age=365 * 86400, path=(base or "") + "/", httponly=True, samesite="lax")
         return resp
+
+    @r.get("/export")
+    def export_page(request: Request, child: str = "", sub: str = Depends(person)):
+        """One collection as a CSV file, for whoever may see it."""
+        t = lang(request)
+        try:
+            with own() as conn:
+                at = collection.child(conn, number(child), request.state.only)
+                data = export.table(collection.whole(conn, at["id"], request.state.only), t, lambda ts: views.iso(ts)[:10])
+        except errors.NotFound:
+            return gone(t)
+        name = quote(f"{mount.DISPLAY} {at['name']}.csv", safe="")
+        return Response(data, media_type="text/csv; charset=utf-8", headers={
+            "Content-Disposition": f"attachment; filename=\"collection.csv\"; filename*=UTF-8''{name}", "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"})
 
     @r.get("/search", response_class=HTMLResponse)
     def search_page(request: Request, q: str = "", child: str | None = None, sub: str = Depends(person)):
