@@ -221,6 +221,27 @@
   "state.pokemon": "A Pokémon, not a card, so it has no value.",
   "scans.pokemon": "Pokémon seen: {n}",
   "about.photos": "Photos stay on this server.",
-  "about.model": "A photo in which no card is certain is sent to the picture model chosen in HMC, which may be a cloud service. It goes without the place and time. An admin can turn this off in App settings."
+  "about.model": "A photo in which no card is certain is sent to the picture model chosen in HMC, which may be a cloud service. It goes without the place and time. An admin can turn this off in App settings. So are the photos you check for wear.",
+  "wear.title": "Condition",
+  "wear.photo_front": "Photo of the front",
+  "wear.photo_back": "Photo of the back",
+  "wear.check": "Check for wear",
+  "wear.lead": "One photo is enough, both are better. They go to the picture model chosen in HMC, which may be a cloud service, without the place and time. HMCards does not keep them.",
+  "wear.front": "Wear on the front: {kinds}.",
+  "wear.back": "Wear on the back: {kinds}.",
+  "wear.value": "The value does not take wear into account.",
+  "wear.none_front": "No wear seen on the front. A photo does not show everything.",
+  "wear.none_back": "No wear seen on the back. A photo does not show everything.",
+  "wear.none_front_back": "No wear seen on the front or the back. A photo does not show everything.",
+  "wear.no_photo": "Choose a photo of the front or the back first.",
+  "wear.failed": "The photos could not be judged. Photograph the whole card in good light and try again.",
+  "wear.edges": "worn edges",
+  "wear.corners": "worn corners",
+  "wear.crease": "a crease",
+  "wear.bent": "bent",
+  "wear.scratches": "scratches",
+  "wear.stain": "a stain",
+  "wear.tear": "a tear",
+  "wear.writing": "writing"
  }
 }

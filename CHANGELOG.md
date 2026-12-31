@@ -2,6 +2,12 @@
 
 One section per release, newest first.
 
+## Wear warnings (0.06.0)
+
+- A confirmed card can be checked for wear with a photo of its front, its back or both. The result names what is visible, such as worn edges or a crease.
+- The value stays the same and says that it does not take wear into account.
+- The check needs the picture model chosen in HMC, and sends these photos only when it is pressed.
+
 ## Asian languages and export (0.05.0)
 
 - Cards printed in Korean, Chinese, Thai and Indonesian are known, as far as the card database lists them.

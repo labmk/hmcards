@@ -41,8 +41,17 @@ value and goes into no collection. When several Pokémon fit or are in the photo
 below; press one to see it. If it was a card after all, press **It is a card** and search.
 
 This needs a picture model, which an admin chooses in HMC. The same model helps with a card that is
-not recognised for certain, for example a damaged one. Only such photos are sent to it, without their place and
+not recognised for certain, for example a damaged one. Besides photos you check for wear, only such photos are sent to it, without their place and
 time; it may be a cloud service. About says whether it is on.
+
+## Check a card for wear
+
+On the page of a confirmed card, under **Condition**, choose a photo of the front, the back or both and press
+**Check for wear**. The result names what is visible: worn edges or corners, a crease, a bend, scratches, a stain, a
+tear or writing. It is a warning, not a grade, and the value stays the same: it does not take wear into account.
+
+This needs the picture model too, and both photos are sent to it, without their place and time. The
+warning stays with the scan for a day and is not kept in the collection.
 
 ## Search when no match is right
 

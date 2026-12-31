@@ -233,7 +233,8 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                        f'{p["lon"]}" target="_blank" rel="noopener noreferrer">{p["lat"]:.4f}, {p["lon"]:.4f}</a></dd>' for p in [x["place"]] if p)
         return (f'<div class="result">{img(x, True)}<div class="grow"><h2 class="title">{_e(x["title"])}</h2>'
                 + (f'<p class="notice">{_e(x["shown_as"])}</p>' if x["shown_as"] else "")
-                + (f'<p class="worth{" old" if x["outdated"] else ""}">{_e(x["value"])}</p>{note}' if x["value"] else "") +
+                + (f'<p class="worth{" old" if x["outdated"] else ""}">{_e(x["value"])}</p>{note}' if x["value"] else "")
+                + (f'<p class="notice" role="status">{_e(x["wear"])}</p>' if x.get("wear") else "") +
                 f'<p class=\"about\">{_e(x["description"] or t("describe.none"))}</p>'
                 f'<dl class="facts">{"".join(f"<dt>{_e(k)}</dt><dd>{_e(v)}</dd>" for k, v in rows if v)}{spot}</dl>'
                 + told(t, x) + "</div></div>")
@@ -251,6 +252,17 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                     f'<input name="photo" type="file" accept="{",".join(scans.ACCEPTS)}"{extra} required></label>'
                     f'<noscript><button class="btn">{_e(t("scan.send"))}</button></noscript></form>')
         return f'<div class="shoot">{one("camera", " capture=\"environment\"")}{one("library", "")}</div>'
+
+    def condition(t, sid: str) -> str:
+        """The look for wear (its answer stands under the value), only with a picture model and only when pressed. One button for both photos, so app.js does not
+        send the form when the first is there."""
+        if not (eye and eye.on()):
+            return ""
+        fields = "".join(f'<div class="field"><label for="{s}">{_e(t(f"wear.photo_{s}"))}</label>'
+                         f'<input id="{s}" name="{s}" type="file" accept="{",".join(scans.ACCEPTS)}"></div>' for s in ("front", "back"))
+        return (f'<section><h2>{_e(t("wear.title"))}</h2>'
+                f'<form method="post" action="{url(f"scans/{sid}/wear")}" enctype="multipart/form-data">{fields}'
+                f'<p class="hint">{_e(t("wear.lead"))}</p><button class="btn">{_e(t("wear.check"))}</button></form></section>')
 
     # --- scan ------------------------------------------------------------------------------------
 
@@ -348,7 +360,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                          + (f'<form method="post" action="{url(f"scans/{sid}/collect")}" class="inline">{picks}</form>' if kids
                             else f'<p>{_e(t("child.first"))}</p>')
                          + f'<div class="actions">{end}<a class="btn" href="{url(f"scans/{sid}")}?q={quote(x["title"])}">{_e(t("scan.other"))}</a></div></section>')
-            return page(t, x["title"], details(t, shown(x, row, t)) + after, back=back, corner=quick(t), **message(t, request))
+            return page(t, x["title"], details(t, shown(x, row, t)) + after + condition(t, sid), back=back, corner=quick(t), **message(t, request))
         rows = "".join(f'<li><a class="row-link" href="{url(f"scans/{sid}/card/" + m["id"].rpartition("-")[2])}">{img(m)}<span><strong>{_e(m["title"])}</strong>'
                        f'<span class="meta">{_e(m["line"])}</span>' + (f'<br><span class="meta">{_e(m["alongside"])}</span>' if m["alongside"] else "")
                        + '</span></a></li>' for m in found)
@@ -405,6 +417,26 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
         try:
             await run_in_threadpool(run)
         except (errors.Invalid, errors.Conflict, errors.NotFound) as e:
+            return refused(f"scans/{sid}", e)
+        return go(f"scans/{sid}")
+
+    @r.post("/scans/{sid}/wear")
+    async def scan_wear(sid: str, request: Request, sub: str = Depends(poster)):
+        if int(request.headers.get("content-length") or 0) > 2 * scans.MAX_BYTES + 64 * 1024:
+            return go(f"scans/{sid}", error="scan.too_large")
+        sent = await request.form(max_part_size=scans.MAX_BYTES + 1)
+        front, back = [b"" if f is None or isinstance(f, str) else await f.read() for f in (sent.get("front"), sent.get("back"))]
+        if max(len(front), len(back)) > scans.MAX_BYTES:
+            return go(f"scans/{sid}", error="scan.too_large")
+
+        def run():
+            with own() as conn:
+                scans.inspect(conn, sub, sid, eye, front, back)
+        try:
+            await run_in_threadpool(run)
+        except errors.NotFound:
+            return gone(lang(request))
+        except (errors.Invalid, errors.Conflict) as e:
             return refused(f"scans/{sid}", e)
         return go(f"scans/{sid}")
 

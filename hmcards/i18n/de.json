@@ -221,6 +221,27 @@
   "state.pokemon": "Ein Pokémon, keine Karte, deshalb ohne Wert.",
   "scans.pokemon": "Gesehene Pokémon: {n}",
   "about.photos": "Fotos bleiben auf diesem Server.",
-  "about.model": "Ein Foto, auf dem keine Karte sicher erkannt wird, geht an das in HMC gewählte Bildmodell, das ein Cloud-Dienst sein kann. Ort und Zeit gehen nicht mit. Ein Admin kann das in den App-Einstellungen ausschalten."
+  "about.model": "Ein Foto, auf dem keine Karte sicher erkannt wird, geht an das in HMC gewählte Bildmodell, das ein Cloud-Dienst sein kann. Ort und Zeit gehen nicht mit. Ein Admin kann das in den App-Einstellungen ausschalten. Ebenso die Fotos, die du auf Abnutzung prüfen lässt.",
+  "wear.title": "Zustand",
+  "wear.photo_front": "Foto der Vorderseite",
+  "wear.photo_back": "Foto der Rückseite",
+  "wear.check": "Auf Abnutzung prüfen",
+  "wear.lead": "Ein Foto genügt, beide sind besser. Sie gehen ohne Ort und Zeit an das in HMC gewählte Bildmodell, das ein Cloud-Dienst sein kann. HMCards bewahrt sie nicht auf.",
+  "wear.front": "Abnutzung vorne: {kinds}.",
+  "wear.back": "Abnutzung hinten: {kinds}.",
+  "wear.value": "Der Wert berücksichtigt die Abnutzung nicht.",
+  "wear.none_front": "Vorne ist keine Abnutzung zu sehen. Ein Foto zeigt nicht alles.",
+  "wear.none_back": "Hinten ist keine Abnutzung zu sehen. Ein Foto zeigt nicht alles.",
+  "wear.none_front_back": "Vorne und hinten ist keine Abnutzung zu sehen. Ein Foto zeigt nicht alles.",
+  "wear.no_photo": "Wähle zuerst ein Foto der Vorderseite oder der Rückseite.",
+  "wear.failed": "Die Fotos ließen sich nicht beurteilen. Fotografiere die ganze Karte bei gutem Licht und versuche es noch einmal.",
+  "wear.edges": "abgenutzte Kanten",
+  "wear.corners": "abgenutzte Ecken",
+  "wear.crease": "ein Knick",
+  "wear.bent": "verbogen",
+  "wear.scratches": "Kratzer",
+  "wear.stain": "ein Fleck",
+  "wear.tear": "ein Riss",
+  "wear.writing": "Beschriftung"
  }
 }
