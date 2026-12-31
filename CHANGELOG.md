@@ -2,6 +2,11 @@
 
 One section per release, newest first.
 
+## Asian languages and export (0.05.0)
+
+- Cards printed in Korean, Chinese, Thai and Indonesian are known, as far as the card database lists them.
+- A collection can be exported as a table for a spreadsheet.
+
 ## A Pokémon by its photo (0.04.0)
 
 - A photo of a soft toy, a figure, the television or a drawing names the Pokémon, with its description, size, evolutions and stories. It has no value.

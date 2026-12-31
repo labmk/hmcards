@@ -21,7 +21,7 @@ PROMPT = """The photo shows either a Pokémon trading card, or a Pokémon in ano
 television or phone screen, a drawing, a print on something.
 Answer with one JSON object:
 {"subject": "card" | "pokemon" | "none",
- "card": {"name": "...", "number": "...", "set_size": 0, "language": "en|de|it|fr|es|pt|ja"} | null,
+ "card": {"name": "...", "number": "...", "set_size": 0, "language": "en|de|it|fr|es|pt|ja|ko|zh-tw|zh-cn|th|id"} | null,
  "pokemon": [{"name": "...", "dex": 0}]}
 - "card" when a trading card is what the photo is of. Copy the name as printed, and the collector number and the set \
 size, "136/189" as "136" and 189. null for what cannot be read; never guess a number.
@@ -87,7 +87,7 @@ def read(got) -> dict | None:
     card = got.get("card")
     if got.get("subject") == "card" and isinstance(card, dict) and _text(card.get("name"), 80):
         return {"card": {"name": _text(card["name"], 80), "number": _text(card.get("number"), 12),
-                         "size": _count(card.get("set_size")), "language": _text(card.get("language"), 2)}}
+                         "size": _count(card.get("set_size")), "language": _text(card.get("language"), 5)}}
     if got.get("subject") == "pokemon" and isinstance(got.get("pokemon"), list):
         named = [{"name": _text(x.get("name"), 40), "dex": _count(x.get("dex"))} for x in got["pokemon"] if isinstance(x, dict)]
         return {"pokemon": [x for x in named if x["name"]][:MOST]} if any(x["name"] for x in named) else None

@@ -106,6 +106,12 @@ The same card in the same language and variant is counted, not listed twice.
 - The header shows the number of cards and their approximate value; the full line stands below the
   cards.
 
+## Export a collection
+
+The button beside **Select** also has **Export as a table**: a CSV file of the open collection for
+Excel, Numbers or Google Sheets, with name, set, number, language, variant, copies and the value of
+one copy with its date.
+
 ## Change, move or remove cards
 
 - Open a card to change its language, variant or number of copies, to move it to another child

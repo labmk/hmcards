@@ -14,7 +14,8 @@ from datetime import datetime, timezone
 from . import catalogue, collection, describe, errors, facts, i18n, mount, scans, value
 from .collection import uri
 
-LANGUAGES = {"en": "English", "de": "German", "it": "Italian", "fr": "French", "es": "Spanish", "pt": "Portuguese", "ja": "Japanese"}
+LANGUAGES = {"en": "English", "de": "German", "it": "Italian", "fr": "French", "es": "Spanish", "pt": "Portuguese", "ja": "Japanese",
+             "ko": "Korean", "zh-tw": "Chinese (traditional)", "zh-cn": "Chinese (simplified)", "th": "Thai", "id": "Indonesian"}
 VARIANTS = {"normal": "normal", "holo": "holo", "reverse": "reverse holo", "first": "first edition"}
 LAYOUT = f"custom:{mount.NAME}.scan"
 
