@@ -20,7 +20,7 @@ from . import carried, collection, errors, i18n, mount, photo, scans, stage, vie
 PAGE = 60
 
 
-def routes(r: APIRouter, person, own, src, data_dir: Path) -> None:
+def routes(r: APIRouter, person, own, src, data_dir: Path, eye=None) -> None:
 
     def lang(request: Request) -> str:
         return i18n.pick(request.headers.get("accept-language"))
@@ -203,7 +203,7 @@ def routes(r: APIRouter, person, own, src, data_dir: Path) -> None:
             status, row, data = stage.take(conn, data_dir, sub, uid, scans.ACCEPTS, scans.MAX_BYTES)
             if status != 200:
                 return JSONResponse(row, status_code=status)
-            sid = scans.new(conn, src, data_dir, sub, data, lambda uri: stage.attach(conn, row, uri), place or photo.place(data))
+            sid = scans.new(conn, src, data_dir, sub, data, lambda uri: stage.attach(conn, row, uri), place or photo.place(data), eye)
             stage.release(data_dir, row)
             got = scans.one(conn, sub, sid)
             scans.ahead(own, src, json.loads(got["matches"]), got["language"])      # the matches are read next, with the best one's facts

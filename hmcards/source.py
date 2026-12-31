@@ -9,7 +9,7 @@ the four methods and the shapes below; a second source is a second class and one
 - `species(key)`: height, weight, types, kind, colour, habitat and the line of evolution of one species.
 - `picture(url)`: the bytes of a card picture.
 
-Only card and species ids are sent. No photo, no name of a person, no collection leaves the house.
+Only card and species ids are sent. No name of a person, no collection leaves the house.
 """
 from __future__ import annotations
 

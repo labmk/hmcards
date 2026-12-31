@@ -2,6 +2,12 @@
 
 One section per release, newest first.
 
+## A Pokémon by its photo (0.04.0)
+
+- A photo of a soft toy, a figure, the television or a drawing names the Pokémon, with its description, size, evolutions and stories. It has no value.
+- A card that is not recognised for certain is read a second time by the picture model chosen in HMC.
+- Photos without a certain card go to that model, which may be a cloud service. Set it to none in HMC to keep every photo at home.
+
 ## Documentation (0.03.8)
 
 - Identify cards from photos and interpret estimated prices.

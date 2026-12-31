@@ -178,3 +178,21 @@ def species(conn: sqlite3.Connection, src, card: dict | None, english: str | Non
         return body
     conn.execute("INSERT OR REPLACE INTO species (key, body, at) VALUES (?, ?, ?)", (key, json.dumps(got), int(time.time())))
     return got
+
+
+def named(conn: sqlite3.Connection, src, name: str, dex: int | None) -> dict | None:
+    """The species somebody named, held under its number from then on; None when the source knows none of that name. The
+    name decides: `dex` only saves a question when it agrees."""
+    body = species(conn, src, {"dex": [dex]}, None) if dex else None
+    if body and norm(SUFFIX.sub("", name)) in {norm(x) for x in body["names"].values()}:
+        return body
+    form = body if body and norm(body["names"]["en"]) in norm(name) else None      # 'Mega Charizard X', no name of its own
+    body = species(conn, src, None, name) or form
+    if body:
+        conn.execute("INSERT OR IGNORE INTO species (key, body, at) VALUES (?, ?, ?)", (str(body["id"]), json.dumps(body), int(time.time())))
+    return body
+
+
+def picture_of(conn: sqlite3.Connection, name: str) -> sqlite3.Row | None:
+    """A card with exactly this English name and a picture, to stand for the species."""
+    return conn.execute(ROW + "WHERE c.norm = ? AND c.lang = 'en' AND c.image IS NOT NULL ORDER BY c.row LIMIT 1", (norm(name),)).fetchone()

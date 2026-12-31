@@ -56,6 +56,12 @@ class Fake:
 
     def species(self, key):
         self._ask("species", key)
+        if key in ("25", "sparkle"):
+            return {"id": 25, "names": {"en": "Sparkle", "de": "Funki"}, "height_dm": 4, "weight_hg": 60, "types": ["electric"], "colour": "yellow",
+                    "habitat": "forest", "genus": {"en": "Mouse Pokémon", "de": "Maus-Pokémon"}, "generation": 1, "legendary": False,
+                    "mythical": False, "before": [], "after": []}
+        if key not in ("4", "flameling", "helper"):
+            raise source.Missing(key)
         name = {"en": "Flameling", "de": "Flammli"}
         return {"id": 4, "names": name, "height_dm": 6, "weight_hg": 85, "types": ["fire"], "colour": "red", "habitat": "mountain",
                 "genus": {"en": "Lizard Pokémon", "de": "Echse-Pokémon"}, "generation": 1, "legendary": False, "mythical": False,
