@@ -2,6 +2,12 @@
 
 One section per release, newest first.
 
+## Several cards in one photo (0.07.0)
+
+- A photo of several cards gives a match for each. Tick the right ones and add them to one collection with one press.
+- Two copies of the same card in one photo count as two.
+- The phone apps get one scan per card, listed under Scans.
+
 ## Wear warnings (0.06.0)
 
 - A confirmed card can be checked for wear with a photo of its front, its back or both. The result names what is visible, such as worn edges or a crease.

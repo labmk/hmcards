@@ -242,6 +242,13 @@
   "wear.scratches": "Kratzer",
   "wear.stain": "ein Fleck",
   "wear.tear": "ein Riss",
-  "wear.writing": "Beschriftung"
+  "wear.writing": "Beschriftung",
+  "photo.title": "{n} Karten auf diesem Foto",
+  "photo.lead": "Hake die richtigen Karten an. Fehlt eine Karte, fotografiere sie einzeln.",
+  "photo.unsure": "Hier ist die App unsicher. Vergleiche, bevor du sie anhakst.",
+  "photo.other": "Andere Karte",
+  "photo.collect": "Angehakte Karten hinzufügen zu",
+  "photo.none_ticked": "Hake mindestens eine Karte an.",
+  "photo.others": "Das Foto zeigt {n} Karten. Jede steht einzeln unter Scans."
  }
 }

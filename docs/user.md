@@ -27,6 +27,17 @@ Below the matches the page shows at once what the best match can do in the game,
 and who its friends are. On a phone this stands with the match, and the other matches show hit
 points and attacks.
 
+## Scan several cards at once
+
+1. Lay the cards beside each other without overlap and photograph them together.
+2. Each card found has a row, in the order they lie. The certain ones are ticked. Check them, and choose
+   language and variant.
+3. Press the child whose collection they go to. The ticked cards are added, and only then a value appears.
+
+**Another card** opens one card's own page with its other matches and the search. A card that is missing
+was not found: photograph it alone. A Pokémon that is no card is not named in such a photo. In the phone
+apps the first card opens, and the others are listed under **Scans**.
+
 ## Choose the variant
 
 - **Holo**: the card shines in the picture.

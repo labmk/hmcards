@@ -42,6 +42,11 @@ section + section { margin-top: var(--space-5); }
 .card-img.none { background: var(--bg-hover); }
 .row-link .card-img { inline-size: 48px; flex: none; }
 .matches .card-img { inline-size: 88px; }
+/* a card of a photo that shows several: the tick, what it is, and under it what only the person knows */
+.pick { padding-bottom: var(--space-3); }
+.pick label.row-link { cursor: pointer; }
+.pick input[type=checkbox] { flex: none; inline-size: 22px; block-size: 22px; accent-color: var(--accent); }
+.pick .grow { min-width: 0; }
 .tiles { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4) var(--space-3);
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .tiles a { display: block; color: var(--text); text-decoration: none; }

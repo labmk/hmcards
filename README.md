@@ -13,6 +13,7 @@ The card pictures above are invented drawings.
 ## Check a card
 
 - Choose from up to three matches or search by name or number.
+- Photograph several cards at once and add them together.
 - Identify cards printed in English, German, Italian, French, Spanish, Portuguese, Japanese,
   Korean, Chinese, Thai or Indonesian.
 - Export a collection as a table for a spreadsheet.

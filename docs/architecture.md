@@ -54,6 +54,14 @@ Steps 1 to 4 use no AI service and no graphics card: classical image matching an
    catalogue is ever a match. Read as a Pokémon, the name is looked up at PokéAPI and an unknown one is dropped.
    With the model off, busy or silent, the result of steps 1 to 4 stands.
 
+**Several cards** in one photo (`pictures.spread`, `recognize.cards`): when the whole photo shows more than one card,
+or one that fills less than a fifth of it, the found cards are painted over and the rest is searched again in windows
+of 1.7 card heights, the most detail first, for up to 3 seconds. For: more points at once cost far more time than they
+find, and a painted card uncovers its second copy. Cards that share a picture are read first, and after 5 seconds the
+others go unread: their picture is certain, their language is the person's to pick. Each card is a scan of its own, and the scans of
+one photo share `scan.together`. So the phones, which know single scans, need nothing new. The picture model is not
+asked for such a photo.
+
 **Wear** is a question of its own (`scans.inspect`), asked only when a person presses it on a confirmed card: up to two
 photos, 1600 pixels long. The model picks from a fixed list of kinds, and anything else is dropped. It warns and
 never changes the value. For: nobody publishes prices by condition here, so a lower number would be made up. The
