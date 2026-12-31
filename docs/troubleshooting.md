@@ -20,6 +20,11 @@ Search by name or by the card number, for example `58/102`. See [user.md](user.m
 
 The first start fetches the card lists of all languages. Wait a few minutes and scan again.
 
+## Not every card of a photo is found
+
+Lay the cards apart, fill the photo with them and hold the phone still. Nine cards are about the most
+that stay large enough. Photograph a missing card alone.
+
 ## Blurred or cut-off photos are often not recognised
 
 After the first start the app builds its picture index in the background, once. Until it is whole,

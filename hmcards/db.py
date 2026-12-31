@@ -64,6 +64,10 @@ MIGRATIONS = [
     -- the wear seen on this copy: {"sides": [...], "wear": [[side, kind], ...]}
     ALTER TABLE scan ADD COLUMN wear TEXT;
     """,
+    """
+    -- the scans of one photo that showed several cards share this
+    ALTER TABLE scan ADD COLUMN together TEXT;
+    """,
 ]
 
 

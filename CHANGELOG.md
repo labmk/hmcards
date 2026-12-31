@@ -2,6 +2,13 @@
 
 One section per release, newest first.
 
+## Several cards in one photo (0.07.0)
+
+- A photo of several cards gives a match for each. Tick the right ones and add them to one collection with one press.
+- The cards may be small in the photo and lie in any direction.
+- Two copies of the same card in one photo count as two.
+- The phone apps get one scan per card, listed under Scans.
+
 ## Native form labels (0.06.1)
 
 - Native scan and collection forms show field labels in the household language.

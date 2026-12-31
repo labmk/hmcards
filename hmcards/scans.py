@@ -1,4 +1,5 @@
-"""A scan: one photo, up to three matches, one confirmed card. Temporary by design.
+"""A scan: one card in a photo, up to three matches, one confirmed card. Temporary by design. A photo of several
+cards makes one scan of each, which share `together` (`several`).
 
 It belongs to the person who took it, is never saved by itself and is gone after a day. The photo is
 read and dropped: no file of it stays. Only *add to a collection* writes something that lasts.
@@ -29,13 +30,16 @@ VARIANTS = ("normal", "holo", "reverse", "first")
 
 
 def new(conn: sqlite3.Connection, src, data_dir: Path, sub: str, data: bytes, record=None, place: tuple | None = None, eye=None) -> str:
-    """Read the photo and store what was found. `place`: where it was taken, `(lat, lon)`, when that is known. `record(uri)` runs inside the write (stage.attach).
+    """Read the photo and store what was found: the scan, the first one of a photo that shows several cards. `place`: where it was taken, `(lat, lon)`, when that is known. `record(uri)` runs inside the write (stage.attach).
     `eye`: asked when the card index is not certain (eye.py)."""
     if not catalogue.ready(conn):
         raise errors.Conflict("the card list is still being fetched, try again in a minute", "scan.not_ready")
     found, kinds, reason, spoken = [], [], None, None
     try:
-        found, sure = recognize.find(conn, src, data_dir / "pictures", data)
+        got = recognize.cards(conn, src, data_dir / "pictures", data)
+        if len(got) > 1:
+            return _store_all(conn, sub, got, place, record)
+        found, sure = got[0]
         state, spoken = "matches" if sure else "unsure", found[0]["lang"]
     except photo.Unusable as e:
         state, reason = "retake", e.reason
@@ -63,6 +67,29 @@ def new(conn: sqlite3.Connection, src, data_dir: Path, sub: str, data: bytes, re
         if record:
             record(collection.uri("scan", id_))
     return id_
+
+
+def _store_all(conn: sqlite3.Connection, sub: str, got: list, place: tuple | None, record) -> str:
+    """One scan per card, the first card's newest, so the list shows them in the order they lay. The picture model is
+    not asked: it answers for one card, and a card that was missed is photographed again alone."""
+    ids, together, now = [secrets.token_hex(8) for _ in got], secrets.token_hex(8), int(time.time())
+    with tx(conn):
+        for id_, (found, sure) in reversed(list(zip(ids, got))):
+            conn.execute("INSERT INTO scan (id, sub, at, state, matches, language, lat, lon, together) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                         (id_, sub, now, "matches" if sure else "unsure", json.dumps([c["row"] for c in found]), found[0]["lang"],
+                          *(place or (None, None)), together))
+        if record:
+            record(collection.uri("scan", ids[0]))
+    return ids[0]
+
+
+def several(conn: sqlite3.Connection, sub: str, together: str) -> list[sqlite3.Row]:
+    """The scans of one photo, in the order the cards lay."""
+    got = conn.execute("SELECT * FROM scan WHERE together = ? AND sub = ? AND at > ? ORDER BY rowid DESC",
+                       (together, sub, int(time.time()) - KEEP)).fetchall()
+    if not got:
+        raise errors.NotFound("no such photo")
+    return got
 
 
 def place(text) -> tuple[float, float] | None:
@@ -189,6 +216,22 @@ def collect(conn: sqlite3.Connection, src, sub: str, id_: str, child: int, count
     return card
 
 
+def collect_all(conn: sqlite3.Connection, src, sub: str, together: str, child: int, picks: dict[str, tuple[int, str, str]],
+                only: int | None = None) -> int:
+    """Confirm the ticked cards of one photo, `picks` as scan: (row, language, variant), and add them to one collection,
+    all or none. The number added."""
+    picks = {r["id"]: picks[r["id"]] for r in several(conn, sub, together) if r["id"] in picks}
+    if not picks:
+        raise errors.Invalid("tick at least one card", "photo.none_ticked")
+    collection.child(conn, child, only)
+    for id_, (row, language, variant) in picks.items():
+        confirm(conn, src, sub, id_, row, language, variant)
+    with tx(conn):
+        for id_ in picks:
+            collect(conn, src, sub, id_, child, only=only)
+    return len(picks)
+
+
 def price(conn: sqlite3.Connection, row: int, language: str, variant: str) -> dict | None:
     """From the held copy only: a page never waits for the source."""
     shown, _ = catalogue.closest(conn, catalogue.one(conn, row), language)
@@ -207,14 +250,17 @@ def sweep(conn: sqlite3.Connection) -> int:
 _ahead = ThreadPoolExecutor(max_workers=1, thread_name_prefix="hmcards-ahead")
 
 
-def ahead(own, src, rows: list[int], language: str | None) -> None:
+def ahead(own, src, scan, others: list = ()) -> None:
     """Ask the matches' details: the best one's before the scan is answered, since its page shows them, but no
-    longer than PATIENCE; the others' while the person is looking, so Confirm answers at once."""
-    def run(row: int):
+    longer than PATIENCE; the others' while the person is looking, so Confirm answers at once. `others`: the scans of
+    the same photo, whose page shows the best match of each."""
+    def run(row: int, language: str | None):
         try:
             with own() as conn:
                 look_up(conn, src, row, language or catalogue.one(conn, row)["lang"])
         except Exception as e:      # a head start that failed costs a moment at Confirm, nothing else
             print(f"[scan] ahead: {type(e).__name__}", flush=True)
-    jobs = [_ahead.submit(run, row) for row in rows]
-    wait(jobs[:1], timeout=PATIENCE)
+    first = [(json.loads(s["matches"])[:1], s["language"]) for s in others or [scan]]
+    rest = [(json.loads(s["matches"])[1:], s["language"]) for s in others or [scan]]
+    jobs = [[_ahead.submit(run, row, language) for rows, language in x for row in rows] for x in (first, rest)]
+    wait(jobs[0], timeout=PATIENCE)

@@ -312,10 +312,11 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             with own() as conn:
                 sid = scans.new(conn, src, data_dir, sub, data, place=photo.place(data) or scans.place(spot if isinstance(spot, str) else ""), eye=eye)
                 got = scans.one(conn, sub, sid)
-                scans.ahead(own, src, json.loads(got["matches"]), got["language"])
-                return sid
+                together = scans.several(conn, sub, got["together"]) if got["together"] else []
+                scans.ahead(own, src, got, together)
+                return f"photos/{got['together']}" if together else f"scans/{sid}"
         try:
-            return go(f"scans/{await run_in_threadpool(run)}")
+            return go(await run_in_threadpool(run))
         except (errors.Invalid, errors.Conflict) as e:
             return refused("scan", e)
 
@@ -334,7 +335,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             # the best match says at once what it is; its value waits until the person confirmed it
             best = found[0] if found and not q else None
             says = told(t, views.result(conn, number(best["id"].rpartition("-")[2]), views.code(views.LANGUAGES, best["language"]), None, t)) if best else ""
-        back = "scans"
+        back = f"photos/{row['together']}" if row["together"] else "scans"
         if row["state"] == "retake":
             return page(t, t("scan.retake"), f'<p class="notice">{_e(x["message"])}</p>{photo_form(t)}', back=back)
         if kinds:
@@ -373,6 +374,63 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                 + (f'<section class="best"><p class="meta">{_e(t("scan.about", name=best["title"]))}</p>{says}</section>' if says else "")
                 + search + f'<div class="actions">{button(t, f"scans/{sid}/end", "scan.end")}</div>')
         return page(t, t("scan.which"), body, back=back, **message(t, request))
+
+    @r.get("/photos/{pid}", response_class=HTMLResponse)
+    def photo_page(pid: str, request: Request, sub: str = Depends(person)):
+        """A photo of several cards: a row per card, ticked where the match is certain, and one press adds the ticked
+        ones to one collection. That press is the confirmation, so no value stands here before it."""
+        t = lang(request)
+
+        def one(conn, s) -> str:
+            sid, x = s["id"], views.scan(conn, s, t)
+            if s["state"] == "saved":
+                worth = f'<span class="tile-worth">{_e(views.value.euro(x["cents"], t.lang))}</span>' if x["cents"] is not None else ""
+                return (f'<li><a class="row-link" href="{url(f"scans/{sid}")}">{img(x)}<span class="grow"><strong>{_e(x["title"])}</strong>'
+                        f'<span class="meta">{_e(x["message"])}</span></span>{worth}</a></li>')
+            row = s["row"] or next(iter(json.loads(s["matches"])), 0)
+            card = catalogue.one(conn, row)
+            if card is None:
+                return ""
+            m = views.match(conn, s, card, t)
+            have = [v for v in (scans.english(conn, None, card) or {}).get("variants", []) if v in scans.VARIANTS]
+            sure = s["state"] != "unsure"
+            return (f'<li class="pick"><label class="row-link"><input type="checkbox" name="take_{sid}" value="{row}"{" checked" if sure else ""}>{img(m)}'
+                    f'<span class="grow"><strong>{_e(m["title"])}</strong><span class="meta">{_e(m["line"])}</span>'
+                    + (f'<span class="meta">{_e(m["alongside"])}</span>' if m["alongside"] else "")
+                    + (f'<span class="meta">{_e(t("photo.unsure"))}</span>' if not sure else "") + '</span></label><div class="inline">'
+                    + select(f"language_{sid}", t("field.language"), languages(t), views.code(views.LANGUAGES, m["language"]))
+                    + select(f"variant_{sid}", t("field.variant"), variants(t), s["variant"] or (have[0] if have else "normal"))
+                    + f'<a class="btn" href="{url(f"scans/{sid}")}">{_e(t("photo.other"))}</a></div></li>')
+        with own() as conn:
+            try:
+                got = scans.several(conn, sub, pid)
+            except errors.NotFound:
+                return gone(t)
+            rows, kids = "".join(one(conn, s) for s in got), collection.children(conn, request.state.only)
+        mine = request.state.only is not None
+        picks = "".join(f'<button class="btn btn-primary" name="child" value="{k["id"]}">{_e(t("scan.collect_mine") if mine else k["name"])}</button>' for k in kids)
+        if all(s["state"] == "saved" for s in got):
+            after = (f'<div class="actions"><a class="btn btn-primary" href="{url("scan")}" data-camera>{_e(t("scan.next"))}</a>'
+                     f'<a class="btn" href="{url("")}">{_e(t("nav.to_cards"))}</a></div>')
+        else:
+            after = f'<section><h2>{_e(t("photo.collect"))}</h2>' + (f'<div class="inline">{picks}</div>' if kids else f'<p>{_e(t("child.first"))}</p>') + "</section>"
+        body = (f'<p class="meta">{_e(t("photo.lead"))}</p><form method="post" action="{url(f"photos/{pid}/collect")}">'
+                f'<ul class="list matches">{rows}</ul>{after}</form>')
+        return page(t, t("photo.title", n=len(got)), body, back="scans", corner=quick(t), **message(t, request))
+
+    @r.post("/photos/{pid}/collect")
+    async def photo_collect(pid: str, request: Request, sub: str = Depends(poster)):
+        f = await form(request)
+        picks = {k[5:]: (number(v), f.get(f"language_{k[5:]}", ""), f.get(f"variant_{k[5:]}", "")) for k, v in f.items() if k.startswith("take_")}
+
+        def run():
+            with own() as conn:
+                scans.collect_all(conn, src, sub, pid, number(f.get("child")), picks, request.state.only)
+        try:
+            await run_in_threadpool(run)
+        except (errors.Invalid, errors.Conflict, errors.NotFound) as e:
+            return refused(f"photos/{pid}", e)
+        return go(f"photos/{pid}")
 
     @r.get("/scans/{sid}/card/{row}", response_class=HTMLResponse)
     def confirm_page(sid: str, row: int, request: Request, sub: str = Depends(person)):

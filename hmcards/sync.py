@@ -206,7 +206,7 @@ def routes(r: APIRouter, person, own, src, data_dir: Path, eye=None) -> None:
             sid = scans.new(conn, src, data_dir, sub, data, lambda uri: stage.attach(conn, row, uri), place or photo.place(data), eye)
             stage.release(data_dir, row)
             got = scans.one(conn, sub, sid)
-            scans.ahead(own, src, json.loads(got["matches"]), got["language"])      # the matches are read next, with the best one's facts
+            scans.ahead(own, src, got)      # the matches are read next, with the best one's facts
             return JSONResponse(views.scan_item(conn, got, i18n.translator(lang(request))), status_code=201,
                                 headers={"Location": collection.uri("scan", sid)})
 

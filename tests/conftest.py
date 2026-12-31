@@ -51,18 +51,19 @@ def src():
 @pytest.fixture
 def reads(monkeypatch):
     """What recognition says about the next photo: a list of (card id, language), first best, and whether
-    it is sure; or a reason to take it again. The reading itself needs its models: tests/test_photo.py."""
-    says = {"found": [("base1-4", "de"), ("base1-58", "de")], "sure": True, "reason": None}
+    it is sure; `more`: the same for the other cards in it; or a reason to take it again. The reading itself needs its models: tests/test_photo.py."""
+    says = {"found": [("base1-4", "de"), ("base1-58", "de")], "sure": True, "reason": None, "more": []}
 
-    def find(conn, _src, _folder, data):
+    def cards(conn, _src, _folder, data):
         if data[:4] != b"\x89PNG":
             raise ValueError("not a picture")
         if says["reason"]:
             raise photo.Unusable(says["reason"])
         if not says["found"]:
             raise recognize.NoMatch()
-        return [dict(catalogue.of(conn, i)[lang]) for i, lang in says["found"]], says["sure"]
-    monkeypatch.setattr(recognize, "find", find)
+        return [([dict(catalogue.of(conn, i)[lang]) for i, lang in found], sure)
+                for found, sure in ((says["found"], says["sure"]), *says["more"])]
+    monkeypatch.setattr(recognize, "cards", cards)
     return says
 
 

@@ -245,6 +245,13 @@
   "wear.scratches": "scratches",
   "wear.stain": "a stain",
   "wear.tear": "a tear",
-  "wear.writing": "writing"
+  "wear.writing": "writing",
+  "photo.title": "{n} cards in this photo",
+  "photo.lead": "Tick the cards that are right. A card that is missing here is photographed again alone.",
+  "photo.unsure": "Not sure about this one. Compare it before you tick it.",
+  "photo.other": "Another card",
+  "photo.collect": "Add the ticked cards to",
+  "photo.none_ticked": "Tick at least one card.",
+  "photo.others": "The photo shows {n} cards. Each has its own scan under Scans."
  }
 }

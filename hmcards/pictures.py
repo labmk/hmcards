@@ -31,10 +31,20 @@ SHORT = 60                     # cards laid over the photo
 AGAIN = 7 * 24 * 3600          # a picture the source did not have is asked for again after this
 FETCH, BATCH = 4, 64           # requests at once, pictures per write
 GOOD = 60.0                    # a score from here on is that picture; chance stays under 40
+ALONE = 0.2                    # a card that fills this share of the photo is taken for the only one
+SAME = 0.3                     # two hits that share this much of the smaller one lie on one card
+WINDOW = 1.7                   # a second look covers this many card heights, so a whole card is in one of them
+MOST = 20                      # cards taken from one photo
+SHAPE = 1100                   # the photo's long edge while cards are looked for by their outlines
+FEW, MORE = 500, 900            # points taken from an outline, and from a window, which holds parts of others
+FIRST, CLEAR = 12, 150.0       # cards laid over a piece at first, and the score that makes the others needless
+ABREAST = 3                    # pieces searched at once
+EMPTY = 6                      # windows without a new card, one after the other, that end the second look
 
 _file = Path(__file__).parent / "vocabulary.npz"
 _load = threading.Lock()
-_search = threading.Lock()     # one search at a time: the arrays of one take about 100 MB
+_search = threading.Lock()     # one photo at a time: the arrays of one search take about 100 MB, of a piece 30
+_pool = ThreadPoolExecutor(ABREAST, thread_name_prefix="hmcards-pieces")
 _words = None                  # (coarse centres, fine centres, projection)
 _held: dict = {"at": None, "index": None}
 
@@ -238,22 +248,186 @@ def _index(folder: Path) -> dict | None:
         return None
 
 
-def search(folder: Path, img, edge: int = EDGE) -> list[Hit]:
+def search(folder: Path, img) -> list[Hit]:
     """The cards whose pictures lie in the photo, strongest first; [] without an index."""
+    with _search:
+        return _find(folder, img)
+
+
+def _find(folder: Path, img, points: int = ASKED, first: int = SHORT) -> list[Hit]:
     import cv2
     z = _index(folder)
     if z is None:
         return []
-    scale = edge / max(img.shape[:2])
+    scale = EDGE / max(img.shape[:2])
     small = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC)
-    with _search:
-        hits = _vote(z, *_points(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), ASKED), small.shape[0] * small.shape[1])
+    hits = _vote(z, *_points(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), points), small.shape[0] * small.shape[1], first)
     for h in hits:
         h.corners = h.corners / scale
     return hits
 
 
-def _vote(z: dict, k, d, area: int) -> list[Hit]:
+def outlines(img) -> list:
+    """Four corners each of what may be a card lying in the photo, the likeliest size first. A card in a photo of many
+    is too small to be known at the size the whole photo is searched at, but its edge still stands out."""
+    import cv2
+    import numpy as np
+    k = min(SHAPE / max(img.shape[:2]), 1.0)
+    soft = cv2.GaussianBlur(cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), (5, 5), 0)
+    room = soft.shape[0] * soft.shape[1]
+    lab = cv2.cvtColor(soft, cv2.COLOR_BGR2LAB)
+    # the ground is the commonest color; how light it is counts less, since a shadow is still the ground
+    few = lab[::4, ::4].reshape(-1, 3) // (32, 8, 8)
+    kinds, count = np.unique(few, axis=0, return_counts=True)
+    away = (lab.astype(np.float32) - (kinds[count.argmax()] * (32, 8, 8) + (16, 4, 4)).astype(np.float32)) * np.float32([0.35, 1, 1])
+    away = np.clip(np.linalg.norm(away, axis=2) * 3, 0, 255).astype(np.uint8)
+    cut = cv2.threshold(away, 0, 255, cv2.THRESH_OTSU)[0]
+    masks = [cv2.morphologyEx((away > cut * x).astype(np.uint8) * 255, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) for x in (0.7, 1, 1.4)]
+    masks += [cv2.dilate(cv2.Canny(soft, a, b), np.ones((n, n), np.uint8)) for a, b, n in ((30, 90, 3), (60, 180, 3), (60, 180, 5))]
+    found = []
+    for m in masks:
+        for c in cv2.findContours(m, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)[0]:
+            hull = cv2.convexHull(c)
+            area = cv2.contourArea(hull)
+            if not 0.004 * room < area < 0.25 * room:
+                continue
+            q = cv2.boxPoints(cv2.minAreaRect(hull))
+            a, b = sorted((np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[2] - q[1])))
+            if area > 0.85 * a * b and 0.56 < a / b < 0.86:
+                found.append((area, q))
+    out: list = []
+    for area, q in sorted(found, key=lambda x: -x[0]):
+        if all(cv2.intersectConvexConvex(q, o)[0] < SAME * area for _, o in out):
+            out.append((area, q))
+    usual = float(np.median([a for a, _ in out])) if out else 1.0
+    return [q / k for _, q in sorted(out, key=lambda x: abs(np.log(x[0] / usual)))]
+
+
+def spread(folder: Path, img, hits: list[Hit], until: float) -> list[list[Hit]]:
+    """The cards of a photo, each as its own hits, strongest first; [] when one card fills it or none is certain.
+    `hits`: what `search` gave for the whole photo. Each outline is searched alone. What is then left uncovered is
+    searched in windows a little larger than a card, most detail first, until `time.monotonic()` passes `until`.
+    A found card is painted over, so a second copy of it is found too."""
+    import cv2
+    import numpy as np
+    H, W = img.shape[:2]
+    cards = _apart(hits, [])
+    if len(cards) == 1 and _area(cards[0][0]) >= ALONE * H * W or not ready(folder):
+        return []
+    rest, bare = img.copy(), np.full((H, W), 255, np.uint8)
+
+    def cover(some):
+        for c in some:
+            q = np.int32(np.round(c[0].corners))
+            cv2.fillConvexPoly(rest, q, (128, 128, 128))
+            cv2.fillConvexPoly(bare, q, 0)
+    cover(cards)
+
+    def look(parts, points: int, shapes=None) -> list[list[Hit]]:
+        """The cards not known yet in these pieces of the photo, `(x, y, x2, y2)`. Few points can give skewed corners,
+        which leave a part of the card free to be found as another: the outline the piece was cut by is taken then."""
+        with _search:
+            found = list(_pool.map(lambda p: _find(folder, rest[p[1]:p[3], p[0]:p[2]], points, FIRST), parts))
+        new = []
+        for n, (p, hits) in enumerate(zip(parts, found)):
+            for h in hits:
+                h.corners = h.corners + np.float32(p[:2])
+                if shapes and _skewed(h.corners):
+                    h.corners = min((np.roll(shapes[n], i, 0) for i in range(4)), key=lambda q: np.linalg.norm(q - h.corners))
+            new += _apart([h for h in hits if not _skewed(h.corners)], cards + new)
+        return new
+
+    def known(q) -> bool:
+        return any(cv2.intersectConvexConvex(q, c[0].corners)[0] > SAME * min(cv2.contourArea(q), _area(c[0])) for c in cards)
+    shapes = outlines(img)
+    while shapes and len(cards) < MOST and time.monotonic() < until:
+        parts, shapes = shapes[:ABREAST], shapes[ABREAST:]
+        parts = [q for q in parts if not known(q)]
+        wide = [q.mean(0) + (q - q.mean(0)) * 1.15 for q in parts]
+        new = look([(*np.maximum(q.min(0), 0).astype(int), *q.max(0).astype(int)) for q in wide], FEW, parts)
+        cover(new)
+        cards += new
+    if not cards:
+        return []
+    tall = float(np.median([_height(c[0]) for c in cards]))
+    room = 0.6 * float(np.median([_area(c[0]) for c in cards]))      # less uncovered than this holds no card
+    side = int(min(WINDOW * tall, max(H, W)))
+    step = max(int(side - tall), 1)               # so close that every card lies whole in one window
+    grid = [(x, y) for y in _starts(H, side, step) for x in _starts(W, side, step)]
+    # detail is counted at the size a window is searched at, where blur is gone
+    k = min(EDGE / side, 1.0)
+    edges = cv2.Canny(cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), None, fx=k, fy=k, interpolation=cv2.INTER_AREA), 40, 120)
+
+    def left(x: int, y: int) -> float:
+        a, b, c, d = (int(v * k) for v in (y, y + side, x, x + side))
+        seen = cv2.resize(bare, edges.shape[::-1], interpolation=cv2.INTER_NEAREST)[a:b, c:d]
+        if cv2.countNonZero(bare[y:y + side, x:x + side]) < room:
+            return 0.0
+        return cv2.countNonZero(cv2.bitwise_and(edges[a:b, c:d], seen)) / max(seen.size, 1)
+    empty = 0
+    while grid and len(cards) < MOST and empty < EMPTY and time.monotonic() < until:
+        detail = {g: d for g in grid if (d := left(*g)) >= 0.01}
+        at: list = []                              # those searched together lie apart, or all three show one hard card
+        for g in sorted(detail, key=detail.get, reverse=True):
+            if len(at) < ABREAST and all(max(abs(g[0] - o[0]), abs(g[1] - o[1])) >= tall / 2 for o in at):
+                at.append(g)
+        grid = [g for g in detail if g not in at]
+        new = [c for c in look([(x, y, x + side, y + side) for x, y in at], MORE) if 0.3 < _height(c[0]) / tall < 3]
+        cover(new)
+        cards += new
+        empty = 0 if new else empty + len(at)
+        if new:
+            grid += at                             # one held a card, and may hold a second copy
+        elif not at:
+            break
+    return cards[:MOST]
+
+
+def _starts(length: int, side: int, step: int) -> list[int]:
+    return sorted({min(a, max(length - side, 0)) for a in range(0, max(length - side, 0) + step, step)})
+
+
+def _area(h: Hit) -> float:
+    import cv2
+    return float(cv2.contourArea(h.corners))
+
+
+def _skewed(q) -> bool:
+    """No card photographed by hand has one side this much longer than the one across."""
+    import numpy as np
+    side = [float(np.linalg.norm(q[i] - q[i - 1])) for i in range(4)]
+    return any(max(a, b) > 1.6 * max(min(a, b), 1.0) for a, b in ((side[0], side[2]), (side[1], side[3])))
+
+
+def _height(h: Hit) -> float:
+    import numpy as np
+    q = h.corners
+    return float(np.linalg.norm(q[3] - q[0]) + np.linalg.norm(q[2] - q[1])) / 2
+
+
+def _apart(hits: list[Hit], held: list[list[Hit]]) -> list[list[Hit]]:
+    """Hits by the card they lie on, without those on a card of `held`. Only a certain picture opens a card; weaker
+    hits on it stay beside it, since cards can share a picture."""
+    import cv2
+
+    def on(h, c) -> bool:
+        both = cv2.intersectConvexConvex(h.corners, c[0].corners)[0]
+        # a card's own rest, found once more beside it, overlaps it a little; a second copy lies clear of it
+        return both > (0.02 if h.id == c[0].id else SAME) * min(_area(h), _area(c[0]))
+    out: list[list[Hit]] = []
+    for h in hits:                                # strongest first
+        if any(on(h, c) for c in held):
+            continue
+        c = next((c for c in out if on(h, c)), None)
+        if c is not None:
+            c.append(h)
+        elif h.score >= GOOD:
+            out.append([h])
+    return out
+
+
+def _vote(z: dict, k, d, area: int, first: int = SHORT) -> list[Hit]:
+    """`first`: so many cards are laid over the photo, and the rest of SHORT only when none of them is clear."""
     import numpy as np
     if len(d) < 8:
         return []
@@ -279,7 +453,9 @@ def _vote(z: dict, k, d, area: int) -> list[Hit]:
     v += np.roll(v, 1, 1)
     v = (v[:, :, :-1] + v[:, :, 1:]).max((1, 2))
     hits = []
-    for c in np.argsort(-v)[:SHORT]:
+    for n, c in enumerate(np.argsort(-v)[:SHORT]):
+        if n >= first and any(h.score >= CLEAR for h in hits):
+            break
         m = card == c
         got = _lay(there[m, :2], k[asked[m], :2], asked[m], weight[m], area)
         if got:

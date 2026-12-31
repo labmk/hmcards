@@ -190,6 +190,9 @@ def scan(conn: sqlite3.Connection, r, t) -> dict:
     out = {"id": r["id"], "at": iso(r["at"]), "state": r["state"], "reason": r["reason"], **_none_result(),
            "language": LANGUAGES[r["language"]] if r["language"] else None, "card": None, "place": place(r), "wear": wear(r, t)}
     out["message"] = t(f"reason.{r['reason']}") if r["reason"] else t(f"state.{r['state']}")
+    if r["together"] and r["state"] in ("matches", "unsure"):      # the phones list the others under Scans
+        n = conn.execute("SELECT count(*) FROM scan WHERE together = ?", (r["together"],)).fetchone()[0]
+        out["message"] += " " + t("photo.others", n=n) if n > 1 else ""
     if r["state"] in ("confirmed", "saved"):
         got = result(conn, r["row"], r["language"], r["variant"], t)
         shown = got.pop("shown")
