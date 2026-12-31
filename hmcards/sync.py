@@ -14,13 +14,14 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from . import carried, collection, errors, i18n, mount, photo, scans, stage, views
+from . import carried, collection, errors, i18n, lens, mount, photo, scans, stage, views
 
 
 PAGE = 60
 
 
 def routes(r: APIRouter, person, own, src, data_dir: Path, eye=None) -> None:
+    looking = lens.Lens()
 
     def lang(request: Request) -> str:
         return i18n.pick(request.headers.get("accept-language"))
@@ -62,6 +63,21 @@ def routes(r: APIRouter, person, own, src, data_dir: Path, eye=None) -> None:
         with own() as conn:
             status, body = stage.delete(conn, data_dir, sub, uid)
         return Response(status_code=204) if body is None else JSONResponse(body, status_code=status)
+
+    # --- the lens ----------------------------------------------------------------------------------
+
+    @r.post("/api/hm/lens")
+    async def lens_look(request: Request, sub: str = Depends(person)):
+        """One camera frame, the body itself. 200 `{"cards": [...]}`, or 204: a newer frame took its place."""
+        if request.headers.get("content-type", "").split(";")[0].strip().lower() not in scans.ACCEPTS:
+            return JSONResponse({"error": "a JPEG, PNG or WebP only"}, status_code=415)
+        data = bytearray()
+        async for part in request.stream():
+            data += part
+            if len(data) > lens.MAX_BYTES:
+                return JSONResponse({"error": "too_large"}, status_code=413)
+        got = await run_in_threadpool(looking.look, own, data_dir / "index", sub, bytes(data), lang(request))
+        return Response(status_code=204) if got is None else {"cards": got}
 
     # --- the lists and items ---------------------------------------------------------------------
 

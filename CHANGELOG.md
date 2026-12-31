@@ -2,6 +2,10 @@
 
 One section per release, newest first.
 
+## Groundwork for the lens (0.07.1)
+
+- The server names the cards in a single camera frame and says where they lie. Nothing is stored. No app uses it yet.
+
 ## Several cards in one photo (0.07.0)
 
 - A photo of several cards gives a match for each. Tick the right ones and add them to one collection with one press.
