@@ -386,7 +386,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                 + (f'<ul class="list matches">{rows}</ul>' if rows else f'<p class="empty">{_e(t("search.nothing"))}</p>' if q else "")
                 + (f'<section class="best"><p class="meta">{_e(t("scan.about", name=best["title"]))}</p>{says}</section>' if says else "")
                 + search + f'<div class="actions">{button(t, f"scans/{sid}/end", "scan.end")}</div>')
-        return page(t, t("scan.which"), body, back=back, **message(t, request))
+        return page(t, t("scan.which"), body, back=f"scans/{sid}" if other else back, **message(t, request))
 
     @r.get("/photos/{pid}", response_class=HTMLResponse)
     def photo_page(pid: str, request: Request, sub: str = Depends(person)):

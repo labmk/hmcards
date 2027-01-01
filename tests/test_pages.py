@@ -42,6 +42,7 @@ def test_a_card_that_is_not_certain_is_picked_with_one_press(client, reads):
     assert "Not sure" in r.text and len(rows) == 2 and "€" not in r.text
     assert "€0.50" in post(client, f"/scans/{sid}/confirm", row=rows[1]).text
     r = client.get(f"/scans/{sid}?other=1")
+    assert f'href="/scans/{sid}"' in r.text                      # Back leads to the result
     assert "Which one is it?" in r.text and re.findall(r'name="row" value="(\d+)"', r.text) == rows
 
 
