@@ -181,9 +181,8 @@ def variants(conn: sqlite3.Connection, card) -> list[str]:
 
 
 def settle(conn: sqlite3.Connection, scan) -> None:
-    """A certain card needs no question. Without its facts the usual variant is not known, so then the person is asked; a
-    photo of several cards is answered on its own page."""
-    if scan["state"] != "matches" or scan["together"]:
+    """A certain card needs no question. Without its facts the usual variant is not known, so then the person is asked."""
+    if scan["state"] != "matches":
         return
     card = catalogue.one(conn, json.loads(scan["matches"])[0])
     language = scan["language"] or card["lang"]
@@ -251,16 +250,18 @@ def collect(conn: sqlite3.Connection, src, sub: str, id_: str, child: int, count
     return card
 
 
-def collect_all(conn: sqlite3.Connection, src, sub: str, together: str, child: int, picks: dict[str, tuple[int, str, str]],
+def collect_all(conn: sqlite3.Connection, src, sub: str, together: str, child: int, picks: dict[str, int],
                 only: int | None = None) -> int:
-    """Confirm the ticked cards of one photo, `picks` as scan: (row, language, variant), and add them to one collection,
-    all or none. The number added."""
-    picks = {r["id"]: picks[r["id"]] for r in several(conn, sub, together) if r["id"] in picks}
+    """Confirm the ticked cards of one photo, `picks` as scan: row, and add them to one collection, all or none. A card keeps the
+    language and variant it has on its own page. The number added."""
+    held = {r["id"]: r for r in several(conn, sub, together) if r["id"] in picks}
+    picks = {id_: picks[id_] for id_ in held}
     if not picks:
         raise errors.Invalid("tick at least one card", "photo.none_ticked")
     collection.child(conn, child, only)
-    for id_, (row, language, variant) in picks.items():
-        confirm(conn, src, sub, id_, row, language, variant)
+    for id_, row in picks.items():
+        if held[id_]["state"] != "confirmed" or held[id_]["row"] != row:
+            confirm(conn, src, sub, id_, row)
     with tx(conn):
         for id_ in picks:
             collect(conn, src, sub, id_, child, only=only)
@@ -288,16 +289,20 @@ _ahead = ThreadPoolExecutor(max_workers=1, thread_name_prefix="hmcards-ahead")
 def ahead(own, src, scan, others: list = ()) -> None:
     """Ask the matches' details: the best one's before the scan is answered, since its page shows them, but no
     longer than PATIENCE; the others' while the person is looking, so choosing one answers at once. Then the certain card is
-    chosen (`settle`). `others`: the scans of the same photo, whose page shows the best match of each."""
-    def run(row: int, language: str | None):
+    chosen (`settle`). `others`: the scans of the same photo, whose page shows the name and value of each; one whose facts come
+    after PATIENCE is chosen when they are there."""
+    def run(row: int, language: str | None, of=None):
         try:
             with own() as conn:
                 look_up(conn, src, row, language or catalogue.one(conn, row)["lang"])
+                if of is not None:
+                    settle(conn, of)
         except Exception as e:      # a head start that failed costs a moment when it is chosen, nothing else
             print(f"[scan] ahead: {type(e).__name__}", flush=True)
-    first = [(json.loads(s["matches"])[:1], s["language"]) for s in others or [scan]]
-    rest = [(json.loads(s["matches"])[1:], s["language"]) for s in others or [scan]]
-    jobs = [[_ahead.submit(run, row, language) for rows, language in x for row in rows] for x in (first, rest)]
+    first = [(json.loads(s["matches"])[:1], s["language"], s if others else None) for s in others or [scan]]
+    rest = [(json.loads(s["matches"])[1:], s["language"], None) for s in others or [scan]]
+    jobs = [[_ahead.submit(run, row, language, of) for rows, language, of in x for row in rows] for x in (first, rest)]
     wait(jobs[0], timeout=PATIENCE)
     with own() as conn:
-        settle(conn, scan)
+        for s in others or [scan]:
+            settle(conn, s)

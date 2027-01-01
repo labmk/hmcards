@@ -34,15 +34,16 @@ points and attacks.
 
 1. Lay the cards beside each other without overlap and photograph them together. They may lie in any
    direction. Stand so that no lamp shines back from them: a foil card that reflects is often missed.
-2. Each card found has a row, in the order they lie. The certain ones are ticked. Check them, and choose
-   language and variant.
-3. Press the child whose collection they go to. The ticked cards are added, and only then a value appears.
+2. Each card found has a row with its name and value, in the order they lie. Tap one for its details, where
+   language and variant are changed. Back returns to the list.
+3. In the browser the certain ones are ticked. Press the child whose collection the ticked cards go to. In the phone apps a card is
+   added from its details.
 
 A dozen cards take about 9 seconds.
 
-**Another card** opens one card's own page with its other matches and the search. A card that is missing
-was not found or lies mostly outside the photo: photograph it alone. A Pokémon that is no card is not named in such a photo. In the phone
-apps the first card opens, and the others are listed under **Scans**.
+A card the app is not sure of says so and has no value: tap it and pick the right match. A card that is missing
+was not found or lies mostly outside the photo: photograph it alone. A Pokémon that is no card is not named in such a photo. In the phone apps each card is
+also listed under **Scans**.
 
 ## Choose the variant
 

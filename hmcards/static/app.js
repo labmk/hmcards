@@ -13,6 +13,8 @@
  * 6. The two squares of the scan page (web.photo_form): a photo chosen is sent at once, with where the
  *    device is. The browser asks for that itself; refused or too slow, the photo goes without.
  * 7. Language and variant on a result (web.picker): a change is sent at once.
+ * 8. A photo of several cards (web.photo_page): a card whose value is still being asked for is read again until it is
+ *    there, and so is the whole list when Back brings it from the browser's cache. The ticks stay as they are.
  */
 document.addEventListener('submit', function (e) {
   var b = e.submitter;
@@ -101,6 +103,22 @@ document.addEventListener('touchstart', function () {}, { passive: true });
 (function () {
   var change = document.querySelector('form.change');
   if (change) change.addEventListener('change', function () { change.setAttribute('aria-busy', 'true'); change.submit(); });
+})();
+(function () {
+  if (!document.querySelector('.pick')) return;
+  var left = 15;
+  function read() {
+    fetch(location.href, {cache: 'no-store'}).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      var fresh = new DOMParser().parseFromString(html, 'text/html');
+      document.querySelectorAll('.pick a[data-late]').forEach(function (a) {
+        var now = fresh.getElementById(a.id);
+        if (now) a.replaceWith(document.importNode(now, true));
+      });
+    }).catch(function () {}).then(wait);
+  }
+  function wait() { if (left-- > 0 && document.querySelector('.pick a[data-late]')) setTimeout(read, 2000); }
+  wait();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 })();
 (function () {
   var list = document.querySelector('.tiles[data-counted]'), bars = window.hmBars;
