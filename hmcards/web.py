@@ -390,30 +390,23 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
 
     @r.get("/photos/{pid}", response_class=HTMLResponse)
     def photo_page(pid: str, request: Request, sub: str = Depends(person)):
-        """A photo of several cards: a row per card, ticked where the match is certain, and one press adds the ticked
-        ones to one collection. That press chooses the cards, so no value stands here before it."""
+        """A photo of several cards: name and value of each, a press away from its own page. The certain ones are ticked,
+        and one press adds the ticked ones to one collection."""
         t = lang(request)
 
         def one(conn, s) -> str:
             sid, x = s["id"], views.scan(conn, s, t)
-            if s["state"] == "saved":
-                worth = f'<span class="tile-worth">{_e(views.value.euro(x["cents"], t.lang))}</span>' if x["cents"] is not None else ""
-                return (f'<li><a class="row-link" href="{url(f"scans/{sid}")}">{img(x)}<span class="grow"><strong>{_e(x["title"])}</strong>'
-                        f'<span class="meta">{_e(x["message"])}</span></span>{worth}</a></li>')
             row = s["row"] or next(iter(json.loads(s["matches"])), 0)
-            card = catalogue.one(conn, row)
-            if card is None:
-                return ""
-            m = views.match(conn, s, card, t)
-            have = scans.variants(conn, card)
-            sure = s["state"] != "unsure"
-            return (f'<li class="pick"><label class="row-link"><input type="checkbox" name="take_{sid}" value="{row}"{" checked" if sure else ""}>{img(m)}'
-                    f'<span class="grow"><strong>{_e(m["title"])}</strong><span class="meta">{_e(m["line"])}</span>'
-                    + (f'<span class="meta">{_e(m["alongside"])}</span>' if m["alongside"] else "")
-                    + (f'<span class="meta">{_e(t("photo.unsure"))}</span>' if not sure else "") + '</span></label><div class="inline">'
-                    + select(f"language_{sid}", t("field.language"), languages(t), views.code(views.LANGUAGES, m["language"]))
-                    + select(f"variant_{sid}", t("field.variant"), {v: t(f"variant.{v}") for v in dict.fromkeys((*have, s["variant"] or have[0]))}, s["variant"] or have[0])
-                    + f'<a class="btn" href="{url(f"scans/{sid}")}">{_e(t("photo.other"))}</a></div></li>')
+            # its facts are still being asked for: app.js reads this page again until the value is there
+            late = " data-late" if s["state"] == "matches" else ""
+            says = (f'<span class="meta">{_e(t("photo.unsure"))}</span>' if s["state"] == "unsure"
+                    else f'<span class="meta">{_e(x["message"])}</span>' if s["state"] == "saved" else "")
+            worth = (f'<span class="tile-worth">{_e(views.value.euro(x["cents"], t.lang))}</span>' if x["cents"] is not None
+                     else f'<span class="meta">{_e(x["value"])}</span>' if x["value"] else "")
+            tick = ("" if s["state"] == "saved" else f'<label class="tick"><input type="checkbox" name="take_{sid}" value="{row}"'
+                    f'{"" if s["state"] == "unsure" else " checked"} aria-label="{_e(x["title"])}"></label>')
+            return (f'<li class="pick">{tick}<a class="row-link" id="scan-{sid}" href="{url(f"scans/{sid}")}"{late}>{img(x)}'
+                    f'<span class="grow"><strong>{_e(x["title"])}</strong>{says}</span>{worth}</a></li>')
         with own() as conn:
             try:
                 got = scans.several(conn, sub, pid)
@@ -427,13 +420,13 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
         else:
             after = f'<section><h2>{_e(t("photo.collect"))}</h2>' + (f'<div class="inline">{picks}</div>' if kids else f'<p>{_e(t("child.first"))}</p>') + "</section>"
         body = (f'<p class="meta">{_e(t("photo.lead"))}</p><form method="post" action="{url(f"photos/{pid}/collect")}">'
-                f'<ul class="list matches">{rows}</ul>{after}</form>')
+                f'<ul class="list">{rows}</ul>{after}</form>')
         return page(t, t("photo.title", n=len(got)), body, back="scans", corner=quick(t), **message(t, request))
 
     @r.post("/photos/{pid}/collect")
     async def photo_collect(pid: str, request: Request, sub: str = Depends(poster)):
         f = await form(request)
-        picks = {k[5:]: (number(v), f.get(f"language_{k[5:]}", ""), f.get(f"variant_{k[5:]}", "")) for k, v in f.items() if k.startswith("take_")}
+        picks = {k[5:]: number(v) for k, v in f.items() if k.startswith("take_")}
 
         def run():
             with own() as conn:
@@ -499,9 +492,13 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
 
     @r.post("/scans/{sid}/end")
     def end(sid: str, sub: str = Depends(poster)):
+        """Back to the list it was opened from: the other cards of its photo while there are some, else the scans."""
         with own() as conn:
             try:
+                together = scans.one(conn, sub, sid)["together"]
                 scans.drop(conn, sub, sid)
+                if together and scans.several(conn, sub, together):
+                    return go(f"photos/{together}", msg="ended")
             except errors.NotFound:
                 pass
         return go("scans", msg="ended")

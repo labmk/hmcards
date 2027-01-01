@@ -68,7 +68,7 @@ def doc() -> dict:
                     _field("at", "datetime", "date"), _field("state", "enum", choices=list(scans.STATES)),
                     _field("reason", "enum", choices=list(scans.photo.REASONS)), *_result_fields(),
                     _field("variants", "enum", choices=list(VARIANTS.values()), many=True),
-                    _field("place", "geo"), _field("card", "ref", of="card")],
+                    _field("place", "geo"), _field("card", "ref", of="card"), _field("together", "text")],
          "layouts": [LAYOUT, "list"],
          "actions": [
              {"id": "new", "method": "POST", "path": act + "scan", "label": _w("scan.new"),
@@ -192,9 +192,9 @@ def wear(r, t) -> str | None:
 def scan(conn: sqlite3.Connection, r, t) -> dict:
     out = {"id": r["id"], "at": iso(r["at"]), "state": r["state"], "reason": r["reason"], **_none_result(),
            "language": LANGUAGES[r["language"]] if r["language"] else None, "card": None, "place": place(r), "wear": wear(r, t),
-           "variants": []}
+           "variants": [], "together": r["together"]}
     out["message"] = t(f"reason.{r['reason']}") if r["reason"] else t(f"state.{r['state']}")
-    if r["together"] and r["state"] in ("matches", "unsure"):      # the phones list the others under Scans
+    if r["together"] and r["state"] in ("matches", "unsure"):      # for the phone apps that do not know `together`
         n = conn.execute("SELECT count(*) FROM scan WHERE together = ?", (r["together"],)).fetchone()[0]
         out["message"] += " " + t("photo.others", n=n) if n > 1 else ""
     if r["state"] in ("confirmed", "saved"):
@@ -210,7 +210,7 @@ def scan(conn: sqlite3.Connection, r, t) -> dict:
     if r["state"] == "pokemon":
         return out | pokemon(conn, scans.species(conn, r), t)
     first = catalogue.many(conn, json.loads(r["matches"])[:1])
-    return out | {"title": first[0]["name"] if first and r["state"] == "matches" else t("scan.one"),
+    return out | {"title": first[0]["name"] if first and (r["state"] == "matches" or r["together"]) else t("scan.one"),
                   **pictures(first[0] if first else None)}
 
 

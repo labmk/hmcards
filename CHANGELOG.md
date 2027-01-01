@@ -2,6 +2,15 @@
 
 One section per release, newest first.
 
+## Every card of a photo in one list (0.09.0)
+
+- A photo of several cards lists each card with its name and value only.
+- A tap on a card opens its details. Back returns to the list.
+- A certain card is chosen at once there too, so its value shows without a press.
+- Language and variant are changed on the card's own page and kept when the ticked cards are added.
+- A card ended from its page leads back to the list while other cards are left.
+- The phone apps are told which scans come from one photo.
+
 ## A result without questions (0.08.0)
 
 - A card recognised for certain shows its value at once. Language and variant are filled in and can be changed on the result.

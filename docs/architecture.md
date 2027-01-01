@@ -65,7 +65,7 @@ hold no new card. All of it ends after 5 seconds. A single small card is never c
 the photo is of; so the picture model is asked. The heads and feet of four
 cards at a time are read on one sheet, cards that share a picture first, and no new sheet is begun after 7 seconds: the
 others go unread: their picture is certain, their language is the person's to pick. Each card is a scan of its own, and the scans of
-one photo share `scan.together`. So the phones, which know single scans, need nothing new. The picture model is not
+one photo share `scan.together`. A phone reads the scan list and shows those that share it as one list; an app that does not know it opens the first scan. The picture model is not
 asked for such a photo.
 
 **Wear** is a question of its own (`scans.inspect`), asked only when a person presses it on a confirmed card: up to two
@@ -104,8 +104,8 @@ to one child and the parents.
 - A Pokémon that is no card has state `pokemon`. The phones get it as `saved` without a card, which they draw as a
   finished result; a state they do not know would be bare text.
 - A certain card is chosen without a question (`scans.settle`), in the language read from it and its usual variant; both
-  are changed on the result (`change`). An uncertain one has no value before a person picked it, nor have the cards of a
-  photo that shows several. For: the price is the same for every western language, and most cards have one usual variant.
+  are changed on the result (`change`). An uncertain one has no value before a person picked it. The same holds for each
+  card of a photo that shows several. For: the price is the same for every western language, and most cards have one usual variant.
 - Whether a card is a reverse holo is not read from the photo, so the result never claims it.
 - A certain card whose facts the source did not give in time is asked about, since its variants are not known.
 - A price always carries its source and date. None is ever computed.

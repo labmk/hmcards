@@ -29,15 +29,51 @@ def sent(page: str, only=None) -> dict:
     out = {}
     for sid, (row, sure) in ticks(page).items():
         if sure if only is None else sid in only:
-            out |= {f"take_{sid}": row, f"language_{sid}": "de", f"variant_{sid}": "holo"}
+            out[f"take_{sid}"] = row
     return out
 
 
-def test_a_row_per_card(client, three):
+def test_a_row_per_card_with_its_name_and_value(client, three):
     r = shoot(client)
-    assert "/photos/" in str(r.url) and "3 cards in this photo" in r.text and "€" not in r.text
+    assert "/photos/" in str(r.url) and "3 cards in this photo" in r.text
     assert [sure for _, sure in ticks(r.text).values()] == [True, True, False]
     assert re.findall(r'<strong>(\w+)</strong>', r.text)[:3] == ["Flammli", "Flammli", "Sparkle"]
+    assert r.text.count("€23.40") == 2 and "<select" not in r.text                                # the uncertain one has no value
+
+
+def test_a_row_opens_the_card_and_back_leads_to_the_list(client, three):
+    r = shoot(client)
+    pid, sids = str(r.url).rsplit("/", 1)[1], list(ticks(r.text))
+    for sid in sids:
+        assert f'href="/scans/{sid}"' in r.text and f"/photos/{pid}" in client.get(f"/scans/{sid}").text
+    left = client.post(f"/scans/{sids[0]}/end")                                                  # ended: the others are still there
+    assert f"/photos/{pid}" in str(left.url) and list(ticks(left.text)) == sids[1:]
+    client.post(f"/scans/{sids[1]}/end")
+    assert str(client.post(f"/scans/{sids[2]}/end").url.path) == "/scans"
+
+
+def test_late_facts_bring_the_value_later(client, three, monkeypatch):
+    """The source is slower than the answer may take: the row waits for its value, and gets it without another press."""
+    from hmcards import scans
+    slow = scans.look_up
+    monkeypatch.setattr(scans, "PATIENCE", 0)
+    monkeypatch.setattr(scans, "look_up", lambda *a: (time.sleep(.3), slow(*a))[1])
+    r = shoot(client)
+    assert "data-late" in r.text
+    for _ in range(50):
+        page = client.get(r.url.path).text
+        if "data-late" not in page:
+            break
+        time.sleep(.1)
+    assert page.count("€23.40") == 2 and "data-late" not in page
+
+
+def test_a_variant_chosen_on_the_card_is_kept_when_all_are_added(client, three):
+    r = shoot(client)
+    pid, sid = str(r.url).rsplit("/", 1)[1], list(ticks(r.text))[0]
+    assert client.patch(f"/api/hm/items/scan/{sid}", json={"language": "English"}).status_code == 200
+    client.post(f"/photos/{pid}/collect", data={"child": child(client), **sent(r.text)})
+    assert sorted(c["language"] for c in client.get("/api/hm/cards").json()["items"]) == ["English", "German"]
 
 
 def test_the_ticked_ones_go_into_one_collection(client, three):
@@ -58,7 +94,7 @@ def test_nothing_ticked_and_a_wrong_choice_add_nothing(client, three):
     a, pid = child(client), str(r.url).rsplit("/", 1)[1]
     assert "Tick at least one card" in client.post(f"/photos/{pid}/collect", data={"child": a}).text
     bad = sent(r.text)
-    bad[[k for k in bad if k.startswith("variant_")][-1]] = "gold"
+    bad[list(bad)[-1]] = "999999"
     client.post(f"/photos/{pid}/collect", data={"child": a, **bad})
     client.post(f"/photos/{pid}/collect", data={"child": "999", **sent(r.text)})
     assert client.get("/api/hm/cards").json()["items"] == []
@@ -85,15 +121,18 @@ def test_another_card_is_chosen_on_its_own_page(client, three):
 
 def test_the_phones_get_a_scan_of_each(client, three):
     s = scan(client)
-    assert s["state"] == "matches" and "3 cards" in s["message"]
+    assert s["state"] == "confirmed" and s["cents"] == 2340
     got = client.get("/api/hm/scans").json()["items"]
-    assert got[0]["id"] == s["id"] and [x["state"] for x in got] == ["matches", "matches", "unsure"]
+    assert got[0]["id"] == s["id"] and [x["state"] for x in got] == ["confirmed", "confirmed", "unsure"]
+    assert {x["together"] for x in got} == {s["together"]} and s["together"]                     # one list of them
+    assert [x["title"] for x in got] == ["Flammli", "Flammli", "Sparkle"] and "3 cards" in got[2]["message"]
     declared = {f["key"] for e in client.get("/api/hm/views").json()["entities"] if e["kind"] == "scan" for f in e["fields"]}
     assert set(s) - declared == {"id"}
 
 
 def test_one_card_says_nothing_of_others(client):
-    assert "Under Scans" not in scan(client)["message"] and "/scans/" in str(shoot(client).url)
+    one = scan(client)
+    assert "under Scans" not in one["message"] and one["together"] is None and "/scans/" in str(shoot(client).url)
     saved(client, child(client))
 
 
