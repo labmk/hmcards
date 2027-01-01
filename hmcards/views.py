@@ -67,12 +67,14 @@ def doc() -> dict:
          "fields": [_field("title", "text", "title"), _field("message", "text", "subtitle"), _field("thumb", "image", "thumb"), _field("picture", "image"),
                     _field("at", "datetime", "date"), _field("state", "enum", choices=list(scans.STATES)),
                     _field("reason", "enum", choices=list(scans.photo.REASONS)), *_result_fields(),
+                    _field("variants", "enum", choices=list(VARIANTS.values()), many=True),
                     _field("place", "geo"), _field("card", "ref", of="card")],
          "layouts": [LAYOUT, "list"],
          "actions": [
              {"id": "new", "method": "POST", "path": act + "scan", "label": _w("scan.new"),
               "form": [_input("photo", "file", "form.photo", accepts=list(scans.ACCEPTS), max_bytes=scans.MAX_BYTES),
                        _input("place", "string", "form.place")]},
+             {"id": "change", "method": "PATCH", "path": act + "scan/{id}", "label": _w("scan.change"), "form": PICK, "when": {"state": ["confirmed"]}},
              {"id": "collect", "method": "POST", "path": act + "collect/{id}", "label": _w("scan.collect"),
               "form": [_collection_input("child")], "when": {"state": ["confirmed"]}},
              {"id": "delete", "method": "DELETE", "path": act + "scan/{id}", "label": _w("scan.end")}]},
@@ -119,9 +121,10 @@ def value_parts(cents: int | None, at: str | None, notes: list[str], t) -> dict:
     if cents is None:
         return {"value": t("value.none"), "cents": None, "value_date": None, "outdated": False, "value_note": None}
     old = value.outdated(at)
-    says = [t("value.approximate")] + ([t("value.outdated")] if old else []) + [t(f"value.no_{n}") for n in notes if n]
-    return {"value": t("value.line", euro=value.euro(cents, t.lang), date=day(at, t)), "cents": cents, "value_date": at,
-            "outdated": old, "value_note": " ".join(says)}
+    # the line is the price alone: that it is a trend and the same for every language stands in Help (about.help_2)
+    says = ([t("value.outdated", date=day(at, t))] if old else []) + [t(f"value.no_{n}") for n in notes if n == value.NO_VARIANT]
+    return {"value": value.euro(cents, t.lang), "cents": cents, "value_date": at,
+            "outdated": old, "value_note": " ".join(says) or None}
 
 
 def day(at: str, t) -> str:
@@ -135,7 +138,7 @@ def size(kind: dict | None, t) -> dict:
 
 
 def result(conn: sqlite3.Connection, row: int, language: str, variant: str | None, t) -> dict:
-    """The card in full, from the held copies: a page never waits for the source. No variant before it is confirmed."""
+    """The card in full, from the held copies: a page never waits for the source. No variant before the card is chosen."""
     card = catalogue.one(conn, row)
     shown, exact = catalogue.closest(conn, card, language)
     detail = scans.english(conn, None, shown)
@@ -188,7 +191,8 @@ def wear(r, t) -> str | None:
 
 def scan(conn: sqlite3.Connection, r, t) -> dict:
     out = {"id": r["id"], "at": iso(r["at"]), "state": r["state"], "reason": r["reason"], **_none_result(),
-           "language": LANGUAGES[r["language"]] if r["language"] else None, "card": None, "place": place(r), "wear": wear(r, t)}
+           "language": LANGUAGES[r["language"]] if r["language"] else None, "card": None, "place": place(r), "wear": wear(r, t),
+           "variants": []}
     out["message"] = t(f"reason.{r['reason']}") if r["reason"] else t(f"state.{r['state']}")
     if r["together"] and r["state"] in ("matches", "unsure"):      # the phones list the others under Scans
         n = conn.execute("SELECT count(*) FROM scan WHERE together = ?", (r["together"],)).fetchone()[0]
@@ -196,6 +200,7 @@ def scan(conn: sqlite3.Connection, r, t) -> dict:
     if r["state"] in ("confirmed", "saved"):
         got = result(conn, r["row"], r["language"], r["variant"], t)
         shown = got.pop("shown")
+        out["variants"] = [VARIANTS[v] for v in scans.variants(conn, shown)]
         price = scans.price(conn, r["row"], r["language"], r["variant"])
         out |= {**got, **value_parts(*((price["cents"], price["at"], price["notes"]) if price else (None, None, [])), t),
                 "title": shown["name"], **pictures(shown)}

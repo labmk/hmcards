@@ -66,16 +66,16 @@ def test_another_one_on_the_page(client, model):
     assert client.get(f"/api/hm/scans/{s['id']}").json()["title"] == "Flameling"
     assert client.post(f"/scans/{s['id']}/species", data={"dex": "7"}).status_code == 404
     assert "Pokémon seen: 1" in client.get("/scans").text
-    # it was a card after all: search, then confirm as ever
+    # it was a card after all: search, then choose it
     found = client.get(f"/scans/{s['id']}", params={"q": "Flameling"}).text
-    assert f"/scans/{s['id']}/card/" in found
+    assert f"/scans/{s['id']}/confirm" in found
 
 
 @pytest.mark.parametrize("reason", [None, "blurred"])
 def test_a_card_read_by_the_model(client, model, reads, reason):
     reads["reason"], model.says = reason, paper()
     s = scan(client)
-    assert (s["state"], s["title"], s["reason"], s["language"]) == ("matches", "Funki", None, "German")
+    assert (s["state"], s["title"], s["reason"], s["language"]) == ("confirmed", "Funki", None, "German")
     assert [m["number"] for m in matches(client, s)] == ["58/102"]
 
 
@@ -90,7 +90,7 @@ def test_the_model_adds_to_what_was_found(client, model, reads):
 
 def test_a_certain_card_asks_nobody(client, model, reads):
     reads["found"] = [("base1-4", "de")]
-    assert scan(client)["state"] == "matches" and model.asked == []
+    assert scan(client)["state"] == "confirmed" and model.asked == []
 
 
 def test_off_asks_nobody(client, model):

@@ -97,3 +97,8 @@ dialog.ask > .btn { margin-top: var(--space-3); }
 .corner[hidden] { display: none; }
 .facts dd:empty { display: none; }
 @media (max-width: 599px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.result .folditem { margin-top: var(--space-3); }
+.result .change { margin: var(--space-3) 0; }
+.list li > form { margin: 0; }
+button.row-link { inline-size: 100%; justify-content: flex-start; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+.change[aria-busy="true"] { opacity: .6; pointer-events: none; }

@@ -16,13 +16,16 @@ def shoot(client):
 
 def test_the_whole_flow(client):
     r = shoot(client)
-    assert r.status_code == 200 and "Flammli" in r.text and "€" not in r.text
     sid = str(r.url).rsplit("/", 1)[1]
-    href = re.search(r'/scans/\w+/card/\d+', r.text)[0]
-    r = client.get(href)
-    assert '<option value="de" selected>' in r.text and "€" not in r.text
-    r = post(client, f"/scans/{sid}/confirm", row=href.rsplit("/", 1)[1], language="de", variant="holo")
-    assert "Cardmarket trend" in r.text and "€23.40" in r.text and "not a selling price" in r.text
+    row = re.search(r'name="row" value="(\d+)"', r.text)[1]
+    assert r.status_code == 200 and '<option value="de" selected>' in r.text and '<option value="normal" selected>' in r.text and "€23.40" in r.text
+    r = post(client, f"/scans/{sid}/confirm", row=row, language="de", variant="holo")
+    assert '<option value="holo" selected>' in r.text
+    assert '<p class="worth">€23.40</p>' in r.text and "Cardmarket" not in r.text and "selling price" not in r.text
+    result = r.text[r.text.index('<div class="result">'):]
+    price, about = (result.index(x) for x in ('class="worth"', "<summary>About this card"))
+    assert result.index("card-img") < price < about < result.index('class="about"')        # the picture on top, the facts in a closed fold
+    assert "<details open" not in result and "next card" not in r.text
     client.home.household = [p | {"display": f"<{p['display']}>"} for p in client.home.household]
     r = client.get(f"/scans/{sid}")
     assert "&lt;Anna&gt;" in r.text and "<Anna>" not in r.text
@@ -30,6 +33,17 @@ def test_the_whole_flow(client):
     assert "In a collection" in post(client, f"/scans/{sid}/collect", child=kid).text
     r = client.get(f"/collections?child={kid}")
     assert "Flammli" in r.text and "1 card, ~€23" in r.text and "1 card · about €23.40" in r.text
+
+
+def test_a_card_that_is_not_certain_is_picked_with_one_press(client, reads):
+    reads["sure"] = False
+    r = shoot(client)
+    sid, rows = str(r.url).rsplit("/", 1)[1], re.findall(r'name="row" value="(\d+)"', r.text)
+    assert "Not sure" in r.text and len(rows) == 2 and "€" not in r.text
+    assert "€0.50" in post(client, f"/scans/{sid}/confirm", row=rows[1]).text
+    r = client.get(f"/scans/{sid}?other=1")
+    assert f'href="/scans/{sid}"' in r.text                      # Back leads to the result
+    assert "Which one is it?" in r.text and re.findall(r'name="row" value="(\d+)"', r.text) == rows
 
 
 def test_the_children(client):

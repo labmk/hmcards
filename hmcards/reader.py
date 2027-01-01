@@ -55,11 +55,14 @@ def use(engine) -> None:
     _engine = engine
 
 
-def lines(img) -> list[Line]:
+def lines(img, as_is: bool = False) -> list[Line]:
+    """`as_is`: the picture is not enlarged first. RapidOCR brings the shorter side to 736 pixels, which a strip of one
+    flat card does not need: reading it took 1.2 s enlarged and 0.6 s as it is, with the same words found."""
     warm()
     if not hasattr(_engine, "text_det"):
         return _engine(img)
     with _lock:
+        _engine.text_det.limit_type = "max" if as_is else "min"
         r = _engine(img, use_cls=False)
     if r.boxes is None:
         return []

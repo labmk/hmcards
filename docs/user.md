@@ -16,14 +16,17 @@ German and Russian.
 
 1. Press the camera in the corner. Photograph the front of the card, or pick a photo you already
    have. The photo is read at once.
-2. Pick your card from the matches. The names are as printed, with the English or German name
-   beside them.
-3. Confirm the language and the variant. Only then a value appears.
+2. The result shows the card and its value. If the app is not sure, it first asks which card it is: press yours.
+   The names are as printed, with the English or German name beside them.
+3. Check the language and the variant, and change what is wrong. The value follows.
+
+The language is the one read from the card. The variant starts as the card's usual one, because the app does not see
+in a photo whether a card shines: a reverse holo shows the normal price until you change it.
 
 An angle is fine, and it keeps reflections off the card. So is a card that is a little blurred,
 turned or partly outside the photo.
 
-Below the matches the page shows at once what the best match can do in the game, whom it fought
+When the app asks, the page shows below the matches what the best match can do in the game, whom it fought
 and who its friends are. On a phone this stands with the match, and the other matches show hit
 points and attacks.
 
@@ -38,7 +41,7 @@ points and attacks.
 A dozen cards take about 9 seconds.
 
 **Another card** opens one card's own page with its other matches and the search. A card that is missing
-was not found: photograph it alone. A Pokémon that is no card is not named in such a photo. In the phone
+was not found or lies mostly outside the photo: photograph it alone. A Pokémon that is no card is not named in such a photo. In the phone
 apps the first card opens, and the others are listed under **Scans**.
 
 ## Choose the variant
@@ -60,7 +63,7 @@ time; it may be a cloud service. About says whether it is on.
 
 ## Check a card for wear
 
-On the page of a confirmed card, under **Condition**, choose a photo of the front, the back or both and press
+On the page of a scanned card, under **Condition**, choose a photo of the front, the back or both and press
 **Check for wear**. The result names what is visible: worn edges or corners, a crease, a bend, scratches, a stain, a
 tear or writing. It is a warning, not a grade, and the value stays the same: it does not take wear into account.
 
@@ -77,11 +80,13 @@ it says so.
 
 ## Read the result
 
-- **Value**: the Cardmarket trend price in euros, with its date. It is approximate and not a
-  selling price. Without a price the app says "No price available" and never guesses.
-- **Notes on the value**: when the price does not tell your language or variant apart, a note says
-  so. A price older than a day is marked outdated.
-- **Description**: a few sentences, the type, the size and the evolutions. A Trainer or Energy card
+Under the picture stand the name, the set, the number, the language, the variant and the value.
+**Another card after all** shows the other matches and the search.
+
+- **Value**: the Cardmarket trend price in euros. It is approximate and not a selling price, and it is the
+  same for every western language. Without a price the app says "No price available" and never guesses.
+- **Notes on the value**: only when the price does not tell your variant apart, or is older than a day.
+- **About this card**: press it for a few sentences, the type, the size and the evolutions. A Trainer or Energy card
   shows what such a card does instead.
 
 ## See where a card was found

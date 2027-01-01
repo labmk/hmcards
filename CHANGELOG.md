@@ -2,6 +2,17 @@
 
 One section per release, newest first.
 
+## A result without questions (0.08.0)
+
+- A card recognised for certain shows its value at once. Language and variant are filled in and can be changed on the result.
+- A card that is not certain is picked with one press.
+- Only the variants a card was printed in are offered.
+- Recognition is about a quarter faster: only the head and the foot of a card are read.
+- A neighbouring card cut off at the edge of the photo no longer counts.
+- The name, the set and the price stand under the picture; the facts are folded below.
+- The price stands alone. A note appears only when it is outdated or does not tell the variant apart.
+- The link to scan the next card is gone; the camera stays in the corner.
+
 ## Several cards in one photo (0.07.0)
 
 - A photo of several cards gives a match for each. Tick the right ones and add them to one collection with one press.

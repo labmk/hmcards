@@ -223,21 +223,33 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             return f'<h2>{_e(t(key))}</h2><dl class="{cls}">{rows}</dl>' if rows else ""
         return block("result.game", facts.CARD) + block("result.series", facts.SERIES, "facts long")
 
-    def details(t, x: dict) -> str:
-        """The one result: value first, then the description, the facts, the game and the series."""
-        rows = [(t(f"field.{k}"), x[k]) for k in ("alongside", "set", "number")]
-        rows += [(t("field.language"), x["_language"]), (t("field.variant"), x["_variant"])]
-        rows += [(t(f"field.{k}"), x[k]) for k in ("kind", "types", "height", "weight", "evolution")]
-        note = f'<p class="hint">{_e(x["value_note"])}</p>' if x["value_note"] else ""
+    def fold(t, key: str, body: str) -> str:
+        return f'<details class="folditem"><summary>{_e(t(key))}</summary><div class="fold-body">{body}</div></details>'
+
+    def details(t, x: dict, pick: str = "") -> str:
+        """The one result: the picture, the name, what tells this card from others, and the price; the facts wait in a fold.
+        `pick`: the form that changes language and variant. A Pokémon that is no card has no price, and its facts are open."""
+        rows = [(t(f"field.{k}"), x[k]) for k in ("kind", "types", "height", "weight", "evolution")]
+        line = " · ".join(v for v in (x["set"], x["number"], *(() if pick else (x["_language"], x["_variant"]))) if v)
         spot = "".join(f'<dt>{_e(t("field.place"))}</dt><dd><a href="https://www.openstreetmap.org/?mlat={p["lat"]}&amp;mlon={p["lon"]}#map=16/{p["lat"]}/'
                        f'{p["lon"]}" target="_blank" rel="noopener noreferrer">{p["lat"]:.4f}, {p["lon"]:.4f}</a></dd>' for p in [x["place"]] if p)
+        facts_ = (f'<p class="about">{_e(x["description"] or t("describe.none"))}</p>'
+                  f'<dl class="facts">{"".join(f"<dt>{_e(k)}</dt><dd>{_e(v)}</dd>" for k, v in rows if v)}{spot}</dl>' + told(t, x))
+        card = bool(x["value"])
         return (f'<div class="result">{img(x, True)}<div class="grow"><h2 class="title">{_e(x["title"])}</h2>'
+                + "".join(f'<p class="meta">{_e(s)}</p>' for s in (line, x["alongside"]) if s) + pick
                 + (f'<p class="notice">{_e(x["shown_as"])}</p>' if x["shown_as"] else "")
-                + (f'<p class="worth{" old" if x["outdated"] else ""}">{_e(x["value"])}</p>{note}' if x["value"] else "")
-                + (f'<p class="notice" role="status">{_e(x["wear"])}</p>' if x.get("wear") else "") +
-                f'<p class=\"about\">{_e(x["description"] or t("describe.none"))}</p>'
-                f'<dl class="facts">{"".join(f"<dt>{_e(k)}</dt><dd>{_e(v)}</dd>" for k, v in rows if v)}{spot}</dl>'
-                + told(t, x) + "</div></div>")
+                + (f'<p class="worth{" old" if x["outdated"] else ""}">{_e(x["value"])}</p>' if card else "")
+                + (f'<p class="hint">{_e(x["value_note"])}</p>' if x["value_note"] else "")
+                + (f'<p class="notice" role="status">{_e(x["wear"])}</p>' if x.get("wear") else "")
+                + (fold(t, "result.about", facts_) if card else facts_) + "</div></div>")
+
+    def picker(t, sid: str, row, kinds: list[str]) -> str:
+        """Language and variant as they were taken, sent when one is changed (app.js); the button is for scripts off."""
+        return (f'<form method="post" action="{url(f"scans/{sid}/confirm")}" class="inline change"><input type="hidden" name="row" value="{row["row"]}">'
+                + select("language", t("field.language"), languages(t), row["language"])
+                + select("variant", t("field.variant"), {v: t(f"variant.{v}") for v in dict.fromkeys((*kinds, row["variant"]))}, row["variant"])
+                + f'<noscript><button class="btn">{_e(t("save"))}</button></noscript></form>')
 
     def shown(x: dict, row, t) -> dict:
         return x | {"_language": t(f"lang.{row['language']}"), "_variant": t(f"variant.{row['variant']}")}
@@ -321,7 +333,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             return refused("scan", e)
 
     @r.get("/scans/{sid}", response_class=HTMLResponse)
-    def scan_result(sid: str, request: Request, q: str = "", sub: str = Depends(person)):
+    def scan_result(sid: str, request: Request, q: str = "", other: str = "", sub: str = Depends(person)):
         t = lang(request)
         with own() as conn:
             try:
@@ -330,9 +342,10 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                 return gone(t)
             x, q = views.scan(conn, row, t), q.strip()[:200]
             kids = collection.children(conn, request.state.only)
-            found = views.matches(conn, row, q, t) if q or row["state"] not in ("confirmed", "saved", "pokemon") else []
+            chosen = row["state"] == "saved" or row["state"] == "confirmed" and not other
+            found = views.matches(conn, row, q, t) if q or not chosen and row["state"] != "pokemon" else []
             kinds = scans.species(conn, row) if row["state"] == "pokemon" and not q else []
-            # the best match says at once what it is; its value waits until the person confirmed it
+            # the best match says at once what it is; its value waits until the card is chosen
             best = found[0] if found and not q else None
             says = told(t, views.result(conn, number(best["id"].rpartition("-")[2]), views.code(views.LANGUAGES, best["language"]), None, t)) if best else ""
         back = f"photos/{row['together']}" if row["together"] else "scans"
@@ -342,15 +355,13 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             others = "".join(f'<button class="btn" name="dex" value="{k["id"]}">{_e(views.called(k, t))}</button>' for k in kinds[1:])
             after = (f'<section><h2>{_e(t("scan.others"))}</h2><form method="post" action="{url(f"scans/{sid}/species")}" class="inline">{others}</form></section>'
                      if others else "")
-            after += (f'<div class="actions"><a class="btn btn-primary" href="{url("scan")}" data-camera>{_e(t("scan.next"))}</a>'
-                      f'<a class="btn" href="{url(f"scans/{sid}")}?q={quote(kinds[0]["names"]["en"])}">{_e(t("scan.is_card"))}</a>{button(t, f"scans/{sid}/end", "scan.end")}</div>')
+            after += (f'<div class="actions"><a class="btn" href="{url(f"scans/{sid}")}?q={quote(kinds[0]["names"]["en"])}">{_e(t("scan.is_card"))}</a>{button(t, f"scans/{sid}/end", "scan.end")}</div>')
             return page(t, x["title"], f'<p class="meta">{_e(t("state.pokemon"))}</p>' + details(t, x | {"_language": None, "_variant": None}) + after,
                         back=back, corner=quick(t), **message(t, request))
-        if row["state"] in ("confirmed", "saved") and not q:
+        if chosen and not q:
             end = button(t, f"scans/{sid}/end", "scan.end")
             if row["state"] == "saved":
                 after = (f'<p class="notice" role="status">{_e(t("state.saved"))}</p><div class="actions">'
-                         f'<a class="btn btn-primary" href="{url("scan")}" data-camera>{_e(t("scan.next"))}</a>'
                          f'<a class="btn" href="{url("")}">{_e(t("nav.to_cards"))}</a></div>')
             else:
                 # one press per child; a child has one collection and is not asked whose
@@ -360,12 +371,14 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                 after = (f'<section><h2>{_e(t("scan.collect"))}</h2>'
                          + (f'<form method="post" action="{url(f"scans/{sid}/collect")}" class="inline">{picks}</form>' if kids
                             else f'<p>{_e(t("child.first"))}</p>')
-                         + f'<div class="actions">{end}<a class="btn" href="{url(f"scans/{sid}")}?q={quote(x["title"])}">{_e(t("scan.other"))}</a></div></section>')
-            return page(t, x["title"], details(t, shown(x, row, t)) + after + condition(t, sid), back=back, corner=quick(t), **message(t, request))
-        rows = "".join(f'<li><a class="row-link" href="{url(f"scans/{sid}/card/" + m["id"].rpartition("-")[2])}">{img(m)}<span><strong>{_e(m["title"])}</strong>'
+                         + f'<div class="actions">{end}<a class="btn" href="{url(f"scans/{sid}")}?other=1">{_e(t("scan.other"))}</a></div></section>')
+            pick = picker(t, sid, row, [views.code(views.VARIANTS, v) for v in x["variants"]]) if row["state"] == "confirmed" else ""
+            return page(t, x["title"], details(t, shown(x, row, t), pick) + after + condition(t, sid), back=back, corner=quick(t), **message(t, request))
+        rows = "".join(f'<li><form method="post" action="{url(f"scans/{sid}/confirm")}"><button class="row-link" name="row" value="{m["id"].rpartition("-")[2]}">'
+                       f'{img(m)}<span><strong>{_e(m["title"])}</strong>'
                        f'<span class="meta">{_e(m["line"])}</span>' + (f'<br><span class="meta">{_e(m["alongside"])}</span>' if m["alongside"] else "")
-                       + '</span></a></li>' for m in found)
-        lead = t("search.found", q=q) if q else x["message"]
+                       + '</span></button></form></li>' for m in found)
+        lead = t("search.found", q=q) if q else t("state.matches") if row["state"] == "confirmed" else x["message"]
         search = (f'<h2>{_e(t("search.title"))}</h2><form class="inline" action="{url(f"scans/{sid}")}"><div class="field grow">'
                   f'<label for="q">{_e(t("search.label"))}</label><input id="q" name="q" type="search" value="{_e(q)}" required></div>'
                   f'<button class="btn">{_e(t("search.go"))}</button></form>')
@@ -373,12 +386,12 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                 + (f'<ul class="list matches">{rows}</ul>' if rows else f'<p class="empty">{_e(t("search.nothing"))}</p>' if q else "")
                 + (f'<section class="best"><p class="meta">{_e(t("scan.about", name=best["title"]))}</p>{says}</section>' if says else "")
                 + search + f'<div class="actions">{button(t, f"scans/{sid}/end", "scan.end")}</div>')
-        return page(t, t("scan.which"), body, back=back, **message(t, request))
+        return page(t, t("scan.which"), body, back=f"scans/{sid}" if other else back, **message(t, request))
 
     @r.get("/photos/{pid}", response_class=HTMLResponse)
     def photo_page(pid: str, request: Request, sub: str = Depends(person)):
         """A photo of several cards: a row per card, ticked where the match is certain, and one press adds the ticked
-        ones to one collection. That press is the confirmation, so no value stands here before it."""
+        ones to one collection. That press chooses the cards, so no value stands here before it."""
         t = lang(request)
 
         def one(conn, s) -> str:
@@ -392,14 +405,14 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             if card is None:
                 return ""
             m = views.match(conn, s, card, t)
-            have = [v for v in (scans.english(conn, None, card) or {}).get("variants", []) if v in scans.VARIANTS]
+            have = scans.variants(conn, card)
             sure = s["state"] != "unsure"
             return (f'<li class="pick"><label class="row-link"><input type="checkbox" name="take_{sid}" value="{row}"{" checked" if sure else ""}>{img(m)}'
                     f'<span class="grow"><strong>{_e(m["title"])}</strong><span class="meta">{_e(m["line"])}</span>'
                     + (f'<span class="meta">{_e(m["alongside"])}</span>' if m["alongside"] else "")
                     + (f'<span class="meta">{_e(t("photo.unsure"))}</span>' if not sure else "") + '</span></label><div class="inline">'
                     + select(f"language_{sid}", t("field.language"), languages(t), views.code(views.LANGUAGES, m["language"]))
-                    + select(f"variant_{sid}", t("field.variant"), variants(t), s["variant"] or (have[0] if have else "normal"))
+                    + select(f"variant_{sid}", t("field.variant"), {v: t(f"variant.{v}") for v in dict.fromkeys((*have, s["variant"] or have[0]))}, s["variant"] or have[0])
                     + f'<a class="btn" href="{url(f"scans/{sid}")}">{_e(t("photo.other"))}</a></div></li>')
         with own() as conn:
             try:
@@ -410,8 +423,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
         mine = request.state.only is not None
         picks = "".join(f'<button class="btn btn-primary" name="child" value="{k["id"]}">{_e(t("scan.collect_mine") if mine else k["name"])}</button>' for k in kids)
         if all(s["state"] == "saved" for s in got):
-            after = (f'<div class="actions"><a class="btn btn-primary" href="{url("scan")}" data-camera>{_e(t("scan.next"))}</a>'
-                     f'<a class="btn" href="{url("")}">{_e(t("nav.to_cards"))}</a></div>')
+            after = f'<div class="actions"><a class="btn" href="{url("")}">{_e(t("nav.to_cards"))}</a></div>'
         else:
             after = f'<section><h2>{_e(t("photo.collect"))}</h2>' + (f'<div class="inline">{picks}</div>' if kids else f'<p>{_e(t("child.first"))}</p>') + "</section>"
         body = (f'<p class="meta">{_e(t("photo.lead"))}</p><form method="post" action="{url(f"photos/{pid}/collect")}">'
@@ -432,29 +444,6 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             return refused(f"photos/{pid}", e)
         return go(f"photos/{pid}")
 
-    @r.get("/scans/{sid}/card/{row}", response_class=HTMLResponse)
-    def confirm_page(sid: str, row: int, request: Request, sub: str = Depends(person)):
-        """Which language, which variant: the last step before a value appears."""
-        t = lang(request)
-        with own() as conn:
-            card = catalogue.one(conn, row)
-            try:
-                scan = scans.one(conn, sub, sid)
-            except errors.NotFound:
-                card = None
-            if card is None:
-                return gone(t)
-            m = views.match(conn, scan, card, t)
-            detail = scans.english(conn, None, card)
-            says = told(t, views.result(conn, row, views.code(views.LANGUAGES, m["language"]), None, t))
-        have = [v for v in (detail or {}).get("variants", []) if v in scans.VARIANTS]
-        body = (f'<div class="result">{img(m, True)}<div class="grow"><h2 class="title">{_e(m["title"])}</h2><p class="meta">{_e(m["line"])}</p>'
-                f'<form method="post" action="{url(f"scans/{sid}/confirm")}"><input type="hidden" name="row" value="{row}">'
-                + select("language", t("field.language"), languages(t), views.code(views.LANGUAGES, m["language"]))
-                + select("variant", t("field.variant"), variants(t), have[0] if have else "normal")
-                + f'<p class="hint">{_e(t("variant.help"))}</p><button class="btn btn-primary">{_e(t("scan.confirm"))}</button></form>{says}</div></div>')
-        return page(t, m["title"], body, back=f"scans/{sid}", **message(t, request))
-
     @r.post("/scans/{sid}/species")
     async def scan_species(sid: str, request: Request, sub: str = Depends(poster)):
         f = await form(request)
@@ -471,7 +460,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
 
         def run():
             with own() as conn:
-                scans.confirm(conn, src, sub, sid, number(f.get("row")), f.get("language", ""), f.get("variant", ""))
+                scans.confirm(conn, src, sub, sid, number(f.get("row")), f.get("language"), f.get("variant"))
         try:
             await run_in_threadpool(run)
         except (errors.Invalid, errors.Conflict, errors.NotFound) as e:
@@ -737,7 +726,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
         t = lang(request)
         with own() as conn:
             held = conn.execute("SELECT COUNT(*) AS n, (SELECT MIN(at) FROM cat_state) AS at FROM cat_card").fetchone()
-        help_ = "".join(f"<li>{_e(t(f'about.help_{n}'))}</li>" for n in (1, 2, 3, 4))
+        help_ = "".join(f"<li>{_e(t(k))}</li>" for k in ("about.help_1", "about.help_2", "variant.help", "about.help_3", "about.help_4"))
         data = t("about.data_line", n=held["n"], date=views.day(views.iso(held["at"])[:10], t)) if held["n"] else t("scan.not_ready")
         # CC BY-SA asks for the source and the licence as links (THIRD-PARTY.md)
         sources = _e(t("about.sources")).replace("PokéWiki (CC BY-SA 3.0)", f'<a href="{WIKI}">PokéWiki</a> (<a href="{WIKI_LICENCE}">CC BY-SA 3.0</a>)')

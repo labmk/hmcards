@@ -50,7 +50,7 @@ def test_the_ticked_ones_go_into_one_collection(client, three):
     assert "already in a collection" in client.post(f"/photos/{pid}/collect", data={"child": a, **sent(r.text)}).text
     assert client.get("/api/hm/cards").json()["items"][0]["count"] == 2
     client.post(f"/photos/{pid}/collect", data={"child": a, **sent(done, ticks(done))})
-    assert "Scan the next card" in client.get(f"/photos/{pid}").text
+    assert "To the cards" in client.get(f"/photos/{pid}").text
 
 
 def test_nothing_ticked_and_a_wrong_choice_add_nothing(client, three):
@@ -154,6 +154,29 @@ def test_a_small_card_beside_something_else_is_never_certain(index, monkeypatch,
     assert recognize.cards(None, None, tmp_path / "pictures", b"") == [(["x-7"], False)] and seen == ["x-7"]
 
 
+@pytest.mark.parametrize("left, sure", [(100, True), (-250, True), (-350, False)])
+def test_a_card_mostly_outside_the_photo_is_never_certain(monkeypatch, tmp_path, left, sure):
+    """It may be the neighbour of the card that was meant."""
+    hit = pictures.Hit("a", 200, np.float32([[left, 0], [left + 630, 0], [left + 630, 880], [left, 880]]))
+    monkeypatch.setattr(recognize.photo, "decode", lambda data: np.zeros((1000, 1000, 3), np.uint8))
+    monkeypatch.setattr(recognize.pictures, "search", lambda index, img: [hit])
+    monkeypatch.setattr(recognize.pictures, "spread", lambda *a: [])
+    monkeypatch.setattr(recognize, "_seen", lambda conn, img, hits, lines=None: (["a"], True))
+    assert recognize.cards(None, None, tmp_path / "pictures", b"") == [(["a"], sure)]
+
+
+def test_a_neighbour_cut_off_at_the_edge_is_left_out(monkeypatch, tmp_path):
+    def at(id_, score, left):
+        return [pictures.Hit(id_, score, np.float32([[left, 0], [left + 630, 0], [left + 630, 880], [left, 880]]))]
+    meant, cut = at("meant", 120, 300), at("cut", 200, -400)
+    monkeypatch.setattr(recognize.photo, "decode", lambda data: np.zeros((1000, 1000, 3), np.uint8))
+    monkeypatch.setattr(recognize.pictures, "search", lambda index, img: cut + meant)
+    monkeypatch.setattr(recognize.pictures, "spread", lambda *a: [cut, meant])
+    monkeypatch.setattr(recognize.catalogue, "of", lambda conn, id_: {"en": id_})
+    monkeypatch.setattr(recognize, "_seen", lambda conn, img, hits, lines=None: ([hits[0].id], True))
+    assert recognize.cards(None, None, tmp_path / "pictures", b"") == [(["meant"], True)]
+
+
 def test_cards_that_share_a_picture_are_read_first(monkeypatch):
     read, clock = {}, [0.0]
 
@@ -177,7 +200,7 @@ def test_a_line_belongs_to_the_card_it_stands_on(monkeypatch):
     for n in range(3):
         img[950:970, n * w + 100 * (n + 1):n * w + 100 * (n + 1) + 20] = 0
 
-    def marks(sheet):
+    def marks(sheet, **_):
         n, _, _, mid = cv2.connectedComponentsWithStats((sheet[..., 0] < 60).astype(np.uint8))
         return [recognize.reader.Line("x", x / sheet.shape[1], y / sheet.shape[0]) for x, y in mid[1:]]
     monkeypatch.setattr(recognize.reader, "lines", marks)

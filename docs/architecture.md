@@ -27,7 +27,7 @@ The link on a place opens OpenStreetMap, in the person's browser and only when p
 | `recognize.py` | picture and words against the catalogue: up to three matches, and whether it is sure |
 | `eye.py`, `hmai.py` | asks HMC's gateway what is in a photo, and checks the answer; `hmai.py` is hmkit's client, never edited here |
 | `export.py` | a collection as a CSV file |
-| `value.py` | picks the price of the confirmed variant and says what it does not tell apart |
+| `value.py` | picks the price of the chosen variant, says what it does not tell apart, and which variants exist |
 | `describe.py` | composes the description from facts; no official text is used |
 | `facts.py` | the card's values in the game, and the fights and friends of `stories.json` |
 | `people.py` | the household from HMC as the children, and what a signed-in person may see |
@@ -43,12 +43,14 @@ Steps 1 to 4 use no AI service and no graphics card: classical image matching an
 
 1. The photo's points are looked up in an index of every catalogue picture. A card is found without its
    edges, so it may be cut off, turned, out of focus or seen from an angle.
-2. The match gives the card's corners. The card is laid flat and its words are read; number and name choose
-   between cards that share a picture.
+2. The match gives the card's corners. The card is laid flat and its head and foot are read, as they are and not
+   enlarged; number and name choose between cards that share a picture. For: reading was the slowest step, and on 31
+   photographed cards the attacks changed no answer, nor the language.
 3. When no picture stands out, the card's edges are searched, the number and set size narrow the catalogue,
    the name ranks what is left, and the candidates' pictures are compared.
 4. "Sure" needs a clear lead, and for cards with the same picture an agreeing number. Otherwise the result
-   says it is not sure.
+   says it is not sure. A card whose middle is outside the photo is never certain, and is left out beside a whole one.
+   For: a neighbour cut off at the edge was taken for the card that was meant.
 5. Without a certain card the photo goes to the household's picture model, 1280 pixels long and stripped of its
    place and time. Read as a card, its name and number are looked up like the words read here, so only a card of the
    catalogue is ever a match. Read as a Pokémon, the name is looked up at PokéAPI and an unknown one is dropped.
@@ -101,7 +103,11 @@ to one child and the parents.
   lines of those texts there, and fields only on a `card`.
 - A Pokémon that is no card has state `pokemon`. The phones get it as `saved` without a card, which they draw as a
   finished result; a state they do not know would be bare text.
-- No value before a person confirmed the card, its language and its variant.
+- A certain card is chosen without a question (`scans.settle`), in the language read from it and its usual variant; both
+  are changed on the result (`change`). An uncertain one has no value before a person picked it, nor have the cards of a
+  photo that shows several. For: the price is the same for every western language, and most cards have one usual variant.
+- Whether a card is a reverse holo is not read from the photo, so the result never claims it.
+- A certain card whose facts the source did not give in time is asked about, since its variants are not known.
 - A price always carries its source and date. None is ever computed.
 - Without the data source, recognition, stored descriptions and collections keep working.
 - The app is named by its mount (`mount.py`), so one image can be installed twice.

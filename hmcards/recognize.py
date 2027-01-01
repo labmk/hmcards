@@ -2,7 +2,8 @@
 
 1. `pictures.search`: whose picture is in the photo. It needs no edges, so a cut-off, turned or slanted
    card is found, and it gives the card's corners.
-2. The card is laid flat, by those corners or else by its edges (`photo.rectify`), and `reader.lines` reads it.
+2. The card is laid flat, by those corners or else by its edges (`photo.rectify`), and `reader.lines` reads it: only its
+   head and foot (`_ends`) when the picture is known.
 3. `_candidates`: cards whose collector number, set size and name agree with the words, over every language.
    Reprints share one picture, so there the number and the language decide.
 4. When the index knows no picture (it is still being built, or the source has none), `_look` compares the
@@ -31,7 +32,7 @@ LOOK = 14                 # candidates compared by picture
 LOOK_WIDE = 48            # when no number was read, a common name alone has this many cards and more
 LOOK_FOR = 3.0            # seconds given to fetching their pictures
 SPREAD, READ = 5.0, 7.0   # seconds after which a photo of several cards is searched, and read, no further
-MIDDLE = 0.2, 0.78        # of each of several cards, not read: attacks take most of the time and tell cards apart least
+MIDDLE = 0.2, 0.78        # of a card whose picture is known, not read: attacks take most of the time and tell cards apart least
 SHEET, GAP = 4, 40        # cards read at once, and the pixels between them
 NUMBER = re.compile(r"(?<![\d/])([A-Z]{0,3}\d{1,3}[a-z]?)\s*/\s*([A-Z]{0,3})(\d{2,3})(?!\d)")
 PROMO = re.compile(r"\b(SWSH|SM|XY|BW|HGSS|DP|SVP?|MEP)\s?-?(\d{2,3})\b")
@@ -209,14 +210,26 @@ def cards(conn: sqlite3.Connection, src, folder: Path, data: bytes) -> list[tupl
     img, index, start = photo.decode(data), folder.with_name("index"), time.monotonic()
     hits = pictures.search(index, img)
     several = [g for g in pictures.spread(index, img, hits, start + SPREAD) if catalogue.of(conn, g[0].id)]
+    several = [g for g in several if _inside(img, g[0].corners)] or several      # a neighbour cut off at the edge was not meant
     if len(several) > 1:
         return _each(conn, img, several, start + READ)
-    if several and not (hits and hits[0].score >= pictures.GOOD):
+    strong = {h.id for h in hits if h.score >= pictures.GOOD}
+    if several and several[0][0].id in strong:
+        hits = several[0]
+    elif several:
         # one card, too small for the first look: it may lie beside what the photo is of, so it is never certain
         return [(_seen(conn, img, several[0])[0], False)]
-    if hits and hits[0].score >= pictures.GOOD:
-        return [_seen(conn, img, hits)]
+    if strong:
+        found, sure = _seen(conn, img, hits)
+        return [(found, sure and _inside(img, hits[0].corners))]
     return [_read(conn, src, folder, img, hits)]
+
+
+def _inside(img, corners) -> bool:
+    """Whether the card's middle is in the photo. One that is mostly cut off may be the neighbour of the card that was
+    meant, and a certain card is taken without asking."""
+    x, y = corners.mean(axis=0)
+    return bool(0 <= x < img.shape[1] and 0 <= y < img.shape[0])
 
 
 def _each(conn: sqlite3.Connection, img, several: list, until: float) -> list[tuple[list[dict], bool]]:
@@ -241,7 +254,7 @@ def _ends(img, corners: list) -> list[list]:
         sheet[y:y + a, x:x + photo.WIDTH] = card[:a]
         sheet[y + a + GAP:y + tall - GAP, x:x + photo.WIDTH] = card[b:]
     out = [[] for _ in corners]
-    for line in reader.lines(sheet):
+    for line in reader.lines(sheet, as_is=len(corners) == 1):
         x, y = line.x * sheet.shape[1], line.y * sheet.shape[0]
         n = int(y // tall) * 2 + int(x // wide)
         if n < len(out):
@@ -267,7 +280,7 @@ def _seen(conn: sqlite3.Connection, img, hits, lines: list | None = None) -> tup
     """The picture is known. The words choose between cards that share it; `lines`: they were read already."""
     top = hits[0].score
     alike = {h.id: h.score for h in hits if h.score >= 0.15 * top}
-    lines = reader.lines(photo.flat(img, hits[0].corners)) if lines is None else lines
+    lines = _ends(img, [hits[0].corners])[0] if lines is None else lines
     found = _candidates(conn, lines, tuple(alike))
     for c in found:
         c["alike"] = alike.get(c["id"], 0)
