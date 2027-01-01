@@ -2,6 +2,12 @@
 
 One section per release, newest first.
 
+## A shorter result (0.07.1)
+
+- A confirmed card shows its name, set, number, language, variant and price. The picture and the facts are folded below.
+- The price stands alone. A note appears only when it is outdated or does not tell the variant apart.
+- The link to scan the next card is gone; the camera stays in the corner.
+
 ## Several cards in one photo (0.07.0)
 
 - A photo of several cards gives a match for each. Tick the right ones and add them to one collection with one press.

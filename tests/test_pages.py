@@ -22,7 +22,11 @@ def test_the_whole_flow(client):
     r = client.get(href)
     assert '<option value="de" selected>' in r.text and "€" not in r.text
     r = post(client, f"/scans/{sid}/confirm", row=href.rsplit("/", 1)[1], language="de", variant="holo")
-    assert "Cardmarket trend" in r.text and "€23.40" in r.text and "not a selling price" in r.text
+    assert '<p class="worth">€23.40</p>' in r.text and "Cardmarket" not in r.text and "selling price" not in r.text
+    result = r.text[r.text.index('<div class="result">'):]
+    price, art, about = (result.index(x) for x in ('class="worth"', "<summary>Picture", "<summary>About this card"))
+    assert price < art < result.index("card-img") < about < result.index('class="about"')        # both wait in a closed fold
+    assert "<details open" not in result and "next card" not in r.text
     client.home.household = [p | {"display": f"<{p['display']}>"} for p in client.home.household]
     r = client.get(f"/scans/{sid}")
     assert "&lt;Anna&gt;" in r.text and "<Anna>" not in r.text

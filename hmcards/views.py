@@ -119,9 +119,10 @@ def value_parts(cents: int | None, at: str | None, notes: list[str], t) -> dict:
     if cents is None:
         return {"value": t("value.none"), "cents": None, "value_date": None, "outdated": False, "value_note": None}
     old = value.outdated(at)
-    says = [t("value.approximate")] + ([t("value.outdated")] if old else []) + [t(f"value.no_{n}") for n in notes if n]
-    return {"value": t("value.line", euro=value.euro(cents, t.lang), date=day(at, t)), "cents": cents, "value_date": at,
-            "outdated": old, "value_note": " ".join(says)}
+    # the line is the price alone: that it is a trend and the same for every language stands in Help (about.help_2)
+    says = ([t("value.outdated", date=day(at, t))] if old else []) + [t(f"value.no_{n}") for n in notes if n == value.NO_VARIANT]
+    return {"value": value.euro(cents, t.lang), "cents": cents, "value_date": at,
+            "outdated": old, "value_note": " ".join(says) or None}
 
 
 def day(at: str, t) -> str:

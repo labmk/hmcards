@@ -97,3 +97,5 @@ dialog.ask > .btn { margin-top: var(--space-3); }
 .corner[hidden] { display: none; }
 .facts dd:empty { display: none; }
 @media (max-width: 599px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.result .folditem { margin-top: var(--space-3); }
+.fold-body > .card-img { display: block; inline-size: 100%; max-inline-size: 320px; margin: 0 auto; }

@@ -50,7 +50,7 @@ def test_the_ticked_ones_go_into_one_collection(client, three):
     assert "already in a collection" in client.post(f"/photos/{pid}/collect", data={"child": a, **sent(r.text)}).text
     assert client.get("/api/hm/cards").json()["items"][0]["count"] == 2
     client.post(f"/photos/{pid}/collect", data={"child": a, **sent(done, ticks(done))})
-    assert "Scan the next card" in client.get(f"/photos/{pid}").text
+    assert "To the cards" in client.get(f"/photos/{pid}").text
 
 
 def test_nothing_ticked_and_a_wrong_choice_add_nothing(client, three):

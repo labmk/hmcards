@@ -223,21 +223,27 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             return f'<h2>{_e(t(key))}</h2><dl class="{cls}">{rows}</dl>' if rows else ""
         return block("result.game", facts.CARD) + block("result.series", facts.SERIES, "facts long")
 
-    def details(t, x: dict) -> str:
-        """The one result: value first, then the description, the facts, the game and the series."""
-        rows = [(t(f"field.{k}"), x[k]) for k in ("alongside", "set", "number")]
-        rows += [(t("field.language"), x["_language"]), (t("field.variant"), x["_variant"])]
-        rows += [(t(f"field.{k}"), x[k]) for k in ("kind", "types", "height", "weight", "evolution")]
-        note = f'<p class="hint">{_e(x["value_note"])}</p>' if x["value_note"] else ""
+    def fold(t, key: str, body: str) -> str:
+        return f'<details class="folditem"><summary>{_e(t(key))}</summary><div class="fold-body">{body}</div></details>'
+
+    def details(t, x: dict, scanned: bool = False) -> str:
+        """The one result: the name, what tells this card from others, and the price; the facts wait in a fold. `scanned`:
+        the person holds the card, so its picture is folded too. A Pokémon that is no card has no price, and all of it is open."""
+        rows = [(t(f"field.{k}"), x[k]) for k in ("kind", "types", "height", "weight", "evolution")]
+        line = " · ".join(v for v in (x["set"], x["number"], x["_language"], x["_variant"]) if v)
         spot = "".join(f'<dt>{_e(t("field.place"))}</dt><dd><a href="https://www.openstreetmap.org/?mlat={p["lat"]}&amp;mlon={p["lon"]}#map=16/{p["lat"]}/'
                        f'{p["lon"]}" target="_blank" rel="noopener noreferrer">{p["lat"]:.4f}, {p["lon"]:.4f}</a></dd>' for p in [x["place"]] if p)
-        return (f'<div class="result">{img(x, True)}<div class="grow"><h2 class="title">{_e(x["title"])}</h2>'
+        facts_ = (f'<p class="about">{_e(x["description"] or t("describe.none"))}</p>'
+                  f'<dl class="facts">{"".join(f"<dt>{_e(k)}</dt><dd>{_e(v)}</dd>" for k, v in rows if v)}{spot}</dl>' + told(t, x))
+        card, art = bool(x["value"]), img(x, True)
+        folded = scanned and card and bool(art)
+        return (f'<div class="result">{"" if folded else art}<div class="grow"><h2 class="title">{_e(x["title"])}</h2>'
+                + "".join(f'<p class="meta">{_e(s)}</p>' for s in (line, x["alongside"]) if s)
                 + (f'<p class="notice">{_e(x["shown_as"])}</p>' if x["shown_as"] else "")
-                + (f'<p class="worth{" old" if x["outdated"] else ""}">{_e(x["value"])}</p>{note}' if x["value"] else "")
-                + (f'<p class="notice" role="status">{_e(x["wear"])}</p>' if x.get("wear") else "") +
-                f'<p class=\"about\">{_e(x["description"] or t("describe.none"))}</p>'
-                f'<dl class="facts">{"".join(f"<dt>{_e(k)}</dt><dd>{_e(v)}</dd>" for k, v in rows if v)}{spot}</dl>'
-                + told(t, x) + "</div></div>")
+                + (f'<p class="worth{" old" if x["outdated"] else ""}">{_e(x["value"])}</p>' if card else "")
+                + (f'<p class="hint">{_e(x["value_note"])}</p>' if x["value_note"] else "")
+                + (f'<p class="notice" role="status">{_e(x["wear"])}</p>' if x.get("wear") else "")
+                + (fold(t, "result.picture", art) if folded else "") + (fold(t, "result.about", facts_) if card else facts_) + "</div></div>")
 
     def shown(x: dict, row, t) -> dict:
         return x | {"_language": t(f"lang.{row['language']}"), "_variant": t(f"variant.{row['variant']}")}
@@ -342,15 +348,13 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
             others = "".join(f'<button class="btn" name="dex" value="{k["id"]}">{_e(views.called(k, t))}</button>' for k in kinds[1:])
             after = (f'<section><h2>{_e(t("scan.others"))}</h2><form method="post" action="{url(f"scans/{sid}/species")}" class="inline">{others}</form></section>'
                      if others else "")
-            after += (f'<div class="actions"><a class="btn btn-primary" href="{url("scan")}" data-camera>{_e(t("scan.next"))}</a>'
-                      f'<a class="btn" href="{url(f"scans/{sid}")}?q={quote(kinds[0]["names"]["en"])}">{_e(t("scan.is_card"))}</a>{button(t, f"scans/{sid}/end", "scan.end")}</div>')
+            after += (f'<div class="actions"><a class="btn" href="{url(f"scans/{sid}")}?q={quote(kinds[0]["names"]["en"])}">{_e(t("scan.is_card"))}</a>{button(t, f"scans/{sid}/end", "scan.end")}</div>')
             return page(t, x["title"], f'<p class="meta">{_e(t("state.pokemon"))}</p>' + details(t, x | {"_language": None, "_variant": None}) + after,
                         back=back, corner=quick(t), **message(t, request))
         if row["state"] in ("confirmed", "saved") and not q:
             end = button(t, f"scans/{sid}/end", "scan.end")
             if row["state"] == "saved":
                 after = (f'<p class="notice" role="status">{_e(t("state.saved"))}</p><div class="actions">'
-                         f'<a class="btn btn-primary" href="{url("scan")}" data-camera>{_e(t("scan.next"))}</a>'
                          f'<a class="btn" href="{url("")}">{_e(t("nav.to_cards"))}</a></div>')
             else:
                 # one press per child; a child has one collection and is not asked whose
@@ -361,7 +365,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
                          + (f'<form method="post" action="{url(f"scans/{sid}/collect")}" class="inline">{picks}</form>' if kids
                             else f'<p>{_e(t("child.first"))}</p>')
                          + f'<div class="actions">{end}<a class="btn" href="{url(f"scans/{sid}")}?q={quote(x["title"])}">{_e(t("scan.other"))}</a></div></section>')
-            return page(t, x["title"], details(t, shown(x, row, t)) + after + condition(t, sid), back=back, corner=quick(t), **message(t, request))
+            return page(t, x["title"], details(t, shown(x, row, t), scanned=True) + after + condition(t, sid), back=back, corner=quick(t), **message(t, request))
         rows = "".join(f'<li><a class="row-link" href="{url(f"scans/{sid}/card/" + m["id"].rpartition("-")[2])}">{img(m)}<span><strong>{_e(m["title"])}</strong>'
                        f'<span class="meta">{_e(m["line"])}</span>' + (f'<br><span class="meta">{_e(m["alongside"])}</span>' if m["alongside"] else "")
                        + '</span></a></li>' for m in found)
@@ -410,8 +414,7 @@ def routes(r: APIRouter, own, base: str, person, src, data_dir: Path, eye=None) 
         mine = request.state.only is not None
         picks = "".join(f'<button class="btn btn-primary" name="child" value="{k["id"]}">{_e(t("scan.collect_mine") if mine else k["name"])}</button>' for k in kids)
         if all(s["state"] == "saved" for s in got):
-            after = (f'<div class="actions"><a class="btn btn-primary" href="{url("scan")}" data-camera>{_e(t("scan.next"))}</a>'
-                     f'<a class="btn" href="{url("")}">{_e(t("nav.to_cards"))}</a></div>')
+            after = f'<div class="actions"><a class="btn" href="{url("")}">{_e(t("nav.to_cards"))}</a></div>'
         else:
             after = f'<section><h2>{_e(t("photo.collect"))}</h2>' + (f'<div class="inline">{picks}</div>' if kids else f'<p>{_e(t("child.first"))}</p>') + "</section>"
         body = (f'<p class="meta">{_e(t("photo.lead"))}</p><form method="post" action="{url(f"photos/{pid}/collect")}">'

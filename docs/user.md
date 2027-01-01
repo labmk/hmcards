@@ -77,11 +77,13 @@ it says so.
 
 ## Read the result
 
-- **Value**: the Cardmarket trend price in euros, with its date. It is approximate and not a
-  selling price. Without a price the app says "No price available" and never guesses.
-- **Notes on the value**: when the price does not tell your language or variant apart, a note says
-  so. A price older than a day is marked outdated.
-- **Description**: a few sentences, the type, the size and the evolutions. A Trainer or Energy card
+The name, the set, the number, the language, the variant and the value stand at the top.
+
+- **Value**: the Cardmarket trend price in euros. It is approximate and not a selling price, and it is the
+  same for every western language. Without a price the app says "No price available" and never guesses.
+- **Notes on the value**: only when the price does not tell your variant apart, or is older than a day.
+- **Picture**: press it to see the card. In a collection the picture is always open.
+- **About this card**: press it for a few sentences, the type, the size and the evolutions. A Trainer or Energy card
   shows what such a card does instead.
 
 ## See where a card was found

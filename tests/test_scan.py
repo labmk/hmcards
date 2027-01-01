@@ -19,7 +19,7 @@ def test_photo_to_result(client):
     assert r.status_code == 200
     s = client.get(f"/api/hm/scans/{s['id']}", headers=auth(lang="de")).json()
     assert s["state"] == "confirmed" and s["cents"] == 2340 and s["value_date"]
-    assert s["value"].startswith("etwa 23,40") and "Cardmarket-Trend vom" in s["value"] and "kein Verkaufspreis" in s["value_note"]
+    assert s["value"].split() == ["23,40", "€"] and s["value_note"] == "Der Preis unterscheidet diese Variante nicht."
     assert s["types"] == "Feuer" and s["height"] == "0,6 m" and s["weight"] == "8,5 kg" and s["evolution"] == "Flammli → Flammodon"
     assert s["description"].split("\n")[0].count(". ") == 2
     assert client.get("/api/hm/cards").json()["items"] == []                          # never saved by itself
@@ -27,7 +27,7 @@ def test_photo_to_result(client):
 
 def test_the_price_says_what_it_does_not_tell_apart(client):
     note = confirmed(client, variant="first edition")["value_note"]
-    assert "this variant" in note and "this language" in note
+    assert "this variant" in note and "language" not in note
 
 
 def test_no_price(client):
