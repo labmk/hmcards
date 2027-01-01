@@ -35,6 +35,14 @@ def of(detail: dict | None, language: str, variant: str) -> dict | None:
     return {"cents": found[side], "at": found["at"], "notes": notes}
 
 
+def variants(detail: dict | None, known: tuple) -> list[str]:
+    """Those of `known` the card was printed in, the usual one first; all of them when the source names none."""
+    have = [v for v in (detail or {}).get("variants", []) if v in known]
+    if "normal" in have and "reverse" not in have and of(detail, "ja", "reverse") and NO_VARIANT not in of(detail, "ja", "reverse")["notes"]:
+        have.append("reverse")          # priced on the plain card's product, though the source does not list it
+    return have or list(known)
+
+
 def outdated(at: str, today: dt.date | None = None) -> bool:
     """Older than a day. The source dates a price by the day."""
     return (today or dt.datetime.now(dt.timezone.utc).date()) - dt.date.fromisoformat(at) > dt.timedelta(days=1)

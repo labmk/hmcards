@@ -2,9 +2,14 @@
 
 One section per release, newest first.
 
-## A shorter result (0.07.1)
+## A result without questions (0.08.0)
 
-- A confirmed card shows its name, set, number, language, variant and price. The picture and the facts are folded below.
+- A card recognised for certain shows its value at once. Language and variant are filled in and can be changed on the result.
+- A card that is not certain is picked with one press.
+- Only the variants a card was printed in are offered.
+- Recognition is about a quarter faster: only the head and the foot of a card are read.
+- A neighbouring card cut off at the edge of the photo no longer counts.
+- The name, the set and the price stand under the picture; the facts are folded below.
 - The price stands alone. A note appears only when it is outdated or does not tell the variant apart.
 - The link to scan the next card is gone; the camera stays in the corner.
 

@@ -3,15 +3,55 @@ import time
 
 import pytest
 from conftest import Home, auth, child, confirmed, png, saved, scan, staged
+from hmcards import scans, value
 
 
 def matches(client, sid, **q):
     return client.get("/api/hm/matches", params={"scan": sid, **q}).json()["items"]
 
 
-def test_photo_to_result(client):
+def test_a_certain_card_asks_nothing(client):
+    """Language and variant are the likely ones; either is changed on the result, until the card is in a collection."""
     s = scan(client)
-    assert (s["state"], s["value"], s["description"]) == ("matches", None, None)      # no value before the confirmation
+    assert (s["state"], s["title"], s["language"], s["variant"]) == ("confirmed", "Flammli", "German", "normal") and s["cents"] == 2340
+    assert s["variants"] == ["normal", "holo"] and client.get("/api/hm/cards").json()["items"] == []
+
+    def change(**body):
+        return client.patch(f"/api/hm/items/scan/{s['id']}", json=body)
+    x = change(variant="holo").json()
+    assert (x["variant"], x["language"], x["state"]) == ("holo", "German", "confirmed")
+    x = change(language="English").json()
+    assert (x["variant"], x["title"]) == ("holo", "Flameling")
+    assert change(variant="gold").status_code == 400 and change(count=2).status_code == 400
+    # another card after all: its matches are still there, and choosing one needs no more than the choice
+    m = matches(client, s["id"])[1]
+    assert client.post(f"/api/hm/items/match/{m['id']}", json={}).status_code == 200
+    x = client.get(f"/api/hm/scans/{s['id']}").json()
+    assert (x["title"], x["variant"], x["cents"]) == ("Sparkle", "normal", 50)
+    client.post(f"/api/hm/items/collect/{s['id']}", json={"child": child(client)})
+    assert change(variant="holo").status_code == 409
+
+
+def test_a_certain_card_without_facts_is_asked_about(client):
+    client.src.down = True
+    s = scan(client)
+    assert (s["state"], s["value"], s["variants"]) == ("matches", None, [])
+    assert client.patch(f"/api/hm/items/scan/{s['id']}", json={"variant": "holo"}).status_code == 409
+
+
+def test_the_variants_offered():
+    known = scans.VARIANTS
+    plain = {"variants": ["normal"], "plain": 2, "foil": 14, "at": "2026-12-31"}
+    assert value.variants({"variants": ["normal"], "prices": [plain]}, known) == ["normal", "reverse"]
+    assert value.variants({"variants": ["normal"], "prices": [plain | {"foil": None}]}, known) == ["normal"]
+    assert value.variants({"variants": ["holo"], "prices": [plain | {"variants": ["holo"]}]}, known) == ["holo"]
+    assert value.variants({"variants": [], "prices": []}, known) == value.variants(None, known) == list(known)
+
+
+def test_photo_to_result(client, reads):
+    reads["sure"] = False
+    s = scan(client)
+    assert (s["state"], s["value"], s["description"]) == ("unsure", None, None)       # no value before the card is known
     found = matches(client, s["id"])
     assert [(m["title"], m["alongside"], m["set"], m["number"]) for m in found] == [
         ("Flammli", "Flameling", "Grundset", "4/102"), ("Funki", "Sparkle", "Grundset", "58/102")]
@@ -85,7 +125,8 @@ def test_collect_once(client):
     assert client.get("/api/hm/cards").json()["items"][0]["count"] == 1
 
 
-def test_collect_needs_the_confirmation(client):
+def test_collect_needs_the_card(client, reads):
+    reads["sure"] = False
     a, s = child(client), scan(client)
     assert client.post(f"/api/hm/items/collect/{s['id']}", json={"child": a}).status_code == 409
 

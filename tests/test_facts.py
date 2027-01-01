@@ -1,6 +1,5 @@
 """What a result says beyond the value: the card in the game, its Pokémon in the series."""
 import json
-import re
 import time
 
 from conftest import auth, child, confirmed, png, saved, scan
@@ -23,11 +22,10 @@ def test_a_card_names_attacks_fights_and_friends(client):
     assert "поколение 1" in ru["kind"] and "Победа над" in ru["fights"]
 
 
-def test_the_scan_page_tells_the_facts_before_the_value(client):
+def test_an_uncertain_match_tells_the_facts_and_no_value(client, reads):
+    reads["sure"] = False
     r = client.post("/scan", files={"photo": ("c.png", png(), "image/png")})
     assert "Fire Spin: 100 damage" in r.text and FIGHT in r.text and "€" not in r.text
-    href = re.search(r"/scans/\w+/card/\d+", r.text)[0]
-    assert FIGHT in client.get(href).text
 
 
 def test_a_phone_reads_the_facts_in_the_texts_it_prints(client):

@@ -2,7 +2,7 @@
 
 **Identify Pokémon trading cards, toys and TV pictures from photos, and keep a card collection for each child.**
 
-Photograph a card, check the suggested set, language and variant, then confirm the match.
+Photograph a card and see its set, language, variant and value. Change what is wrong, then add it to a collection.
 HMCards tracks duplicate copies and estimates the collection’s value in euros. Collections stay on
 your home server.
 

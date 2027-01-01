@@ -1,10 +1,14 @@
-"""A scan: one card in a photo, up to three matches, one confirmed card. Temporary by design. A photo of several
+"""A scan: one card in a photo, up to three matches, one chosen card. Temporary by design. A photo of several
 cards makes one scan of each, which share `together` (`several`).
 
 It belongs to the person who took it, is never saved by itself and is gone after a day. The photo is
 read and dropped: no file of it stays. Only *add to a collection* writes something that lasts.
 
-States: `matches` (the first match is certain), `unsure` (matches, none certain), `none` (nothing found),
+A certain card is chosen at once (`settle`), in the language read from it and its usual variant; the person changes
+either on the result. So nobody is asked what most often needs no answer.
+
+States: `matches` (the first match is certain, but the photo shows several cards or the source gave no facts yet),
+`unsure` (matches, none certain), `none` (nothing found),
 `retake` (the photo cannot be used, `reason` says why), `confirmed`, `saved`, and `pokemon`: the photo shows a Pokémon
 that is no card. That one has a species instead of matches, never a value, and goes into no collection.
 """
@@ -171,14 +175,45 @@ def choose(conn: sqlite3.Connection, sub: str, id_: str, dex: int) -> None:
     conn.execute("UPDATE scan SET species = ? WHERE id = ?", (json.dumps([dex, *(x for x in held if x != dex)]), id_))
 
 
-def confirm(conn: sqlite3.Connection, src, sub: str, id_: str, row: int, language: str, variant: str) -> None:
-    """The person says which card it is. Only now does a value appear."""
+def variants(conn: sqlite3.Connection, card) -> list[str]:
+    """The variants this card was printed in, the usual one first, from the held copy."""
+    return value.variants(english(conn, None, card), VARIANTS)
+
+
+def settle(conn: sqlite3.Connection, scan) -> None:
+    """A certain card needs no question. Without its facts the usual variant is not known, so then the person is asked; a
+    photo of several cards is answered on its own page."""
+    if scan["state"] != "matches" or scan["together"]:
+        return
+    card = catalogue.one(conn, json.loads(scan["matches"])[0])
+    language = scan["language"] or card["lang"]
+    shown, _ = catalogue.closest(conn, card, language)
+    if english(conn, None, shown):
+        conn.execute("UPDATE scan SET state = 'confirmed', row = ?, language = ?, variant = ? WHERE id = ? AND state = 'matches'",
+                     (card["row"], language, variants(conn, shown)[0], scan["id"]))
+
+
+def change(conn: sqlite3.Connection, src, sub: str, id_: str, language: str | None, variant: str | None) -> None:
+    """Another language or variant of the chosen card."""
+    scan = one(conn, sub, id_)
+    if scan["state"] not in ("confirmed", "saved"):
+        raise errors.Conflict("confirm the card first", "scan.confirm_first")
+    confirm(conn, src, sub, id_, scan["row"], language or scan["language"], variant or scan["variant"])
+
+
+def confirm(conn: sqlite3.Connection, src, sub: str, id_: str, row: int, language: str | None = None, variant: str | None = None) -> None:
+    """The person says which card it is. Without a language it is the one read from the card, without a variant the usual one."""
     scan = one(conn, sub, id_)
     if scan["state"] == "saved":
         raise errors.Conflict("this card is already in a collection", "scan.saved_already")
-    if language not in source.LANGUAGES or variant not in VARIANTS:
+    card = catalogue.one(conn, row)
+    if card is None:
+        raise errors.NotFound("no such card")
+    language = language or scan["language"] or card["lang"]
+    if language not in source.LANGUAGES or variant not in (None, *VARIANTS):
         raise errors.Invalid("not a language or variant of this app", "scan.bad_choice")
-    look_up(conn, src, row, language)
+    shown = look_up(conn, src, row, language)[0]
+    variant = variant or variants(conn, shown)[0]
     conn.execute("UPDATE scan SET state = 'confirmed', row = ?, language = ?, variant = ?, reason = NULL WHERE id = ? AND state != 'saved'",
                  (row, language, variant, id_))
 
@@ -252,15 +287,17 @@ _ahead = ThreadPoolExecutor(max_workers=1, thread_name_prefix="hmcards-ahead")
 
 def ahead(own, src, scan, others: list = ()) -> None:
     """Ask the matches' details: the best one's before the scan is answered, since its page shows them, but no
-    longer than PATIENCE; the others' while the person is looking, so Confirm answers at once. `others`: the scans of
-    the same photo, whose page shows the best match of each."""
+    longer than PATIENCE; the others' while the person is looking, so choosing one answers at once. Then the certain card is
+    chosen (`settle`). `others`: the scans of the same photo, whose page shows the best match of each."""
     def run(row: int, language: str | None):
         try:
             with own() as conn:
                 look_up(conn, src, row, language or catalogue.one(conn, row)["lang"])
-        except Exception as e:      # a head start that failed costs a moment at Confirm, nothing else
+        except Exception as e:      # a head start that failed costs a moment when it is chosen, nothing else
             print(f"[scan] ahead: {type(e).__name__}", flush=True)
     first = [(json.loads(s["matches"])[:1], s["language"]) for s in others or [scan]]
     rest = [(json.loads(s["matches"])[1:], s["language"]) for s in others or [scan]]
     jobs = [[_ahead.submit(run, row, language) for rows, language in x for row in rows] for x in (first, rest)]
     wait(jobs[0], timeout=PATIENCE)
+    with own() as conn:
+        settle(conn, scan)

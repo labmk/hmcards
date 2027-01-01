@@ -12,6 +12,7 @@
  * 5. Select: a tap marks a card, the header counts them and what they are worth; Move and Remove ask first.
  * 6. The two squares of the scan page (web.photo_form): a photo chosen is sent at once, with where the
  *    device is. The browser asks for that itself; refused or too slow, the photo goes without.
+ * 7. Language and variant on a result (web.picker): a change is sent at once.
  */
 document.addEventListener('submit', function (e) {
   var b = e.submitter;
@@ -96,6 +97,10 @@ document.addEventListener('touchstart', function () {}, { passive: true });
       window.addEventListener('pageshow', function () { form.reset(); word.textContent = idle; }, {once: true});
     });
   });
+})();
+(function () {
+  var change = document.querySelector('form.change');
+  if (change) change.addEventListener('change', function () { change.setAttribute('aria-busy', 'true'); change.submit(); });
 })();
 (function () {
   var list = document.querySelector('.tiles[data-counted]'), bars = window.hmBars;

@@ -206,7 +206,8 @@ def routes(r: APIRouter, person, own, src, data_dir: Path, eye=None) -> None:
             sid = scans.new(conn, src, data_dir, sub, data, lambda uri: stage.attach(conn, row, uri), place or photo.place(data), eye)
             stage.release(data_dir, row)
             got = scans.one(conn, sub, sid)
-            scans.ahead(own, src, got)      # the matches are read next, with the best one's facts
+            scans.ahead(own, src, got)      # the result or the matches are read next, with the best one's facts
+            got = scans.one(conn, sub, sid)
             return JSONResponse(views.scan_item(conn, got, i18n.translator(lang(request))), status_code=201,
                                 headers={"Location": collection.uri("scan", sid)})
 
@@ -224,16 +225,29 @@ def routes(r: APIRouter, person, own, src, data_dir: Path, eye=None) -> None:
             scans.drop(conn, sub, sid)
         return Response(status_code=204)
 
+    def picked(body: dict) -> tuple[str | None, str | None]:
+        return tuple(views.code(words, body[k]) if k in body else None for k, words in (("language", views.LANGUAGES), ("variant", views.VARIANTS)))
+
+    @r.patch("/api/hm/items/scan/{sid}")
+    async def scan_change(sid: str, request: Request, sub: str = Depends(person)):
+        """Another language or variant of the chosen card, and the scan with its value for that."""
+        body = await form(request, language=str, variant=str)
+
+        def run():
+            with own() as conn:
+                scans.change(conn, src, sub, sid, *picked(body))
+                return views.scan_item(conn, scans.one(conn, sub, sid), i18n.translator(lang(request)))
+        return await run_in_threadpool(run)
+
     @r.post("/api/hm/items/match/{mid}")
     async def match_confirm(mid: str, request: Request, sub: str = Depends(person)):
-        """*This is my card*, in this language and variant. The value is on the scan afterwards."""
+        """*This is my card*. Without a language or a variant the app takes the likely one. The value is on the scan afterwards."""
         body = await form(request, language=str, variant=str)
 
         def run():
             with own() as conn:
                 scan, card = match_of(conn, sub, mid)
-                scans.confirm(conn, src, sub, scan["id"], card["row"], views.code(views.LANGUAGES, need(body, "language")),
-                              views.code(views.VARIANTS, need(body, "variant")))
+                scans.confirm(conn, src, sub, scan["id"], card["row"], *picked(body))
                 return views.match(conn, scans.one(conn, sub, scan["id"]), card, i18n.translator(lang(request)))
         return await run_in_threadpool(run)
 

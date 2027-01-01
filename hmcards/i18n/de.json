@@ -4,7 +4,7 @@
   "label": "Deutsch"
  },
  "strings": {
-  "help": "Pokémonkarte scannen, Treffer wählen, Sprache und Variante bestätigen. Danach den Wert sehen und die Karte in eine Sammlung legen.",
+  "help": "Pokémonkarte scannen, den Wert sehen und die Karte in eine Sammlung legen. Sprache und Variante sind vorausgefüllt und lassen sich ändern.",
   "nav.scan": "Scannen",
   "nav.collections": "Sammlungen",
   "matches": "Treffer",
@@ -40,7 +40,7 @@
   "scan.not_ready": "Die Kartenliste wird noch geladen. Versuche es in ein paar Minuten erneut.",
   "scan.saved_already": "Dieser Scan ist schon in einer Sammlung.",
   "scan.bad_choice": "Wähle Sprache und Variante aus der Liste.",
-  "scan.confirm_first": "Bestätige zuerst die Karte.",
+  "scan.confirm_first": "Wähle zuerst die Karte.",
   "reason.no_card": "Keine Karte im Foto gefunden. Lege sie auf eine einfarbige Fläche mit etwas Rand.",
   "reason.cropped": "Ein Teil der Karte ist abgeschnitten. Zeige alle vier Ecken.",
   "reason.blurred": "Das Foto ist unscharf. Halte das Handy ruhig und tippe zum Scharfstellen auf die Karte.",
@@ -50,7 +50,7 @@
   "state.unsure": "Hier ist die App unsicher. Vergleiche genau oder suche nach Name oder Nummer.",
   "state.none": "Keine passende Karte. Suche nach Name oder Nummer.",
   "state.retake": "Wiederhole das Foto.",
-  "state.confirmed": "Bestätigt, in keiner Sammlung.",
+  "state.confirmed": "Noch in keiner Sammlung.",
   "state.saved": "In einer Sammlung.",
   "search.title": "Keine davon?",
   "search.label": "Name oder Kartennummer",
@@ -59,7 +59,6 @@
   "search.nothing": "Nichts gefunden.",
   "value.none": "Kein Preis verfügbar",
   "value.approximate": "Ungefährer Wert, kein Verkaufspreis.",
-  "result.picture": "Bild",
   "result.about": "Über diese Karte",
   "value.outdated": "Veraltet: Der Preis ist vom {date}.",
   "value.no_variant": "Der Preis unterscheidet diese Variante nicht.",
@@ -111,8 +110,8 @@
   "about.data": "Kartenliste",
   "about.data_line": "{n} Karten, geladen am {date}",
   "about.help": "So geht es",
-  "about.help_1": "Fotografiere die Vorderseite einer Karte oder wähle ein Foto. Wähle dann die passende Karte.",
-  "about.help_2": "Bestätige Sprache und Variante. Erst dann erscheint ein Wert: der Cardmarket-Trend, kein Verkaufspreis. Er ist für alle westlichen Sprachen gleich.",
+  "about.help_1": "Fotografiere die Vorderseite einer Karte oder wähle ein Foto. Ist die App unsicher, wähle die passende Karte.",
+  "about.help_2": "Sprache und Variante sind vorausgefüllt; ändere sie, wenn sie nicht stimmen. Der Wert ist der Cardmarket-Trend, kein Verkaufspreis. Er ist für alle westlichen Sprachen gleich.",
   "about.help_3": "Nichts wird gespeichert, bis du die Karte in eine Sammlung legst. Jedes Kind hat eine und sieht nur die eigene.",
   "about.help_4": "Dieselbe Karte in gleicher Sprache und Variante wird gezählt, nicht doppelt aufgeführt.",
   "about.sources": "Namen, Orte und Sammlungen bleiben auf diesem Server. Kartendaten: TCGdex. Preise: Cardmarket-Trend über TCGdex. Arten: PokéAPI. Kämpfe und Freunde: PokéWiki (CC BY-SA 3.0). Keine Verbindung zu Nintendo oder The Pokémon Company.",
@@ -251,6 +250,8 @@
   "photo.other": "Andere Karte",
   "photo.collect": "Angehakte Karten hinzufügen zu",
   "photo.none_ticked": "Hake mindestens eine Karte an.",
-  "photo.others": "Das Foto zeigt {n} Karten. Jede steht einzeln unter Scans."
+  "photo.others": "Das Foto zeigt {n} Karten. Jede steht einzeln unter Scans.",
+  "scan.change": "Sprache oder Variante ändern",
+  "field.variants": "Gedruckte Varianten"
  }
 }

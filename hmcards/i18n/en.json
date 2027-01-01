@@ -4,7 +4,7 @@
   "label": "English"
  },
  "strings": {
-  "help": "Scan a Pokémon card, pick the match, confirm language and variant. Then see its value and put it in a collection.",
+  "help": "Scan a Pokémon card and see its value, then put it in a collection. Language and variant are filled in and can be changed.",
   "nav.scan": "Scan",
   "nav.collections": "Collections",
   "matches": "Matches",
@@ -40,7 +40,7 @@
   "scan.not_ready": "The card list is still being fetched. Try again in a few minutes.",
   "scan.saved_already": "This scan is already in a collection.",
   "scan.bad_choice": "Choose a language and a variant from the list.",
-  "scan.confirm_first": "Confirm the card first.",
+  "scan.confirm_first": "Choose the card first.",
   "reason.no_card": "No card found in the photo. Lay it on a plain surface with some space around it.",
   "reason.cropped": "Part of the card is cut off. Show all four corners.",
   "reason.blurred": "The photo is blurred. Hold the phone still and tap the card to focus.",
@@ -50,7 +50,7 @@
   "state.unsure": "Not sure about this one. Compare carefully, or search by name or number.",
   "state.none": "No card matched. Search by name or number.",
   "state.retake": "Take the photo again.",
-  "state.confirmed": "Confirmed, not in a collection.",
+  "state.confirmed": "Not in a collection yet.",
   "state.saved": "In a collection.",
   "search.title": "None of these?",
   "search.label": "Name or card number",
@@ -59,7 +59,6 @@
   "search.nothing": "Nothing found.",
   "value.none": "No price available",
   "value.approximate": "Approximate value, not a selling price.",
-  "result.picture": "Picture",
   "result.about": "About this card",
   "value.outdated": "Outdated: the price is of {date}.",
   "value.no_variant": "The price does not tell this variant apart.",
@@ -111,8 +110,8 @@
   "about.data": "Card list",
   "about.data_line": "{n} cards, fetched {date}",
   "about.help": "How to use it",
-  "about.help_1": "Photograph the front of one card, or choose a photo. Then pick the matching card.",
-  "about.help_2": "Confirm language and variant. Only then a value appears: the Cardmarket trend, not a selling price. It is the same for every western language.",
+  "about.help_1": "Photograph the front of one card, or choose a photo. When the app is not sure, pick the matching card.",
+  "about.help_2": "Language and variant are filled in; change them when they are wrong. The value is the Cardmarket trend, not a selling price. It is the same for every western language.",
   "about.help_3": "Nothing is saved until you add the card to a collection. Each child has one; a child sees only their own.",
   "about.help_4": "The same card in the same language and variant is counted, not listed twice.",
   "about.sources": "Names, places and collections stay on this server. Card data: TCGdex. Prices: Cardmarket trend through TCGdex. Species: PokéAPI. Fights and friends: PokéWiki (CC BY-SA 3.0). Not affiliated with Nintendo or The Pokémon Company.",
@@ -251,6 +250,8 @@
   "photo.other": "Another card",
   "photo.collect": "Add the ticked cards to",
   "photo.none_ticked": "Tick at least one card.",
-  "photo.others": "The photo shows {n} cards. Each has its own scan under Scans."
+  "photo.others": "The photo shows {n} cards. Each has its own scan under Scans.",
+  "scan.change": "Change language or variant",
+  "field.variants": "Printed variants"
  }
 }

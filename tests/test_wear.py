@@ -61,11 +61,13 @@ def test_not_judged(client, model, says):
     assert "could not be judged" in page and "a tear" in page       # the earlier look stands
 
 
-def test_refused(client, model):
+def test_refused(client, model, reads):
+    reads["sure"] = False
     s = scan(client)
     assert "Condition" not in client.get(f"/scans/{s['id']}").text
     check(client, s, "back")
-    s = confirmed(client)
+    reads["sure"] = True
+    s, model.asked = confirmed(client), []
     assert "Choose a photo" in client.post(f"/scans/{s['id']}/wear", files={"front": ("", b"", "image/png")}).text
     assert "not a photo the app can read" in check(client, s, "back", data=b"text").text and model.asked == []
     assert check(client, s, "back", headers=auth("anna")).status_code == 404
