@@ -97,7 +97,8 @@ def test_the_index_takes_only_what_is_new(tmp_path):
 
 
 def seen(monkeypatch, alike: dict, found: list[dict]):
-    monkeypatch.setattr(recognize, "_ends", lambda img, corners: [[] for _ in corners])
+    monkeypatch.setattr(recognize, "_ends", lambda img, corners, settled: [[] for _ in corners])
+    monkeypatch.setattr(recognize, "_printed", lambda *_: (None, False))
     monkeypatch.setattr(recognize, "_candidates", lambda conn, lines, known=(), **k: found)
     return recognize._seen(None, None, [pictures.Hit(i, s, None) for i, s in alike.items()])
 

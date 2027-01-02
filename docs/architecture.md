@@ -62,9 +62,14 @@ cut out and searched alone, three at a time. For: twelve cards on a floor are ea
 whole photo is searched at, and enlarging everything costs far more time than it finds. Found cards are painted over, so
 a second copy is found too, and what is left is searched in windows of 1.7 card heights, the most detail first, until six
 hold no new card. All of it ends after 5 seconds. A single small card is never certain, since it may lie beside the toy
-the photo is of; so the picture model is asked. The heads and feet of four
-cards at a time are read on one sheet, cards that share a picture first, and no new sheet is begun after 7 seconds: the
-others go unread: their picture is certain, their language is the person's to pick. Each card is a scan of its own, and the scans of
+the photo is of; so the picture model is asked. A card is laid over the
+photo only with points that agree on its size, turn and middle, and only when they could make it certain: for most
+candidates they cannot, and fitting those took most of the search. The heads and feet of four
+cards at a time stand on one sheet, cards that share a picture first, and no new sheet is begun after 7 seconds: the
+others go unread: their picture is certain, their language is the person's to pick. On a sheet the name and the short
+lines of the foot are read first. The language follows from all hints together: the name the card has in each language,
+the words every card carries, and short common words. The long lines are read only for a card whose language is still open,
+since they take most of the time. Each card is a scan of its own, and the scans of
 one photo share `scan.together`. A phone reads the scan list and shows those that share it as one list; an app that does not know it opens the first scan. The picture model is not
 asked for such a photo.
 

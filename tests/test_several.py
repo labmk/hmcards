@@ -219,7 +219,7 @@ def test_a_neighbour_cut_off_at_the_edge_is_left_out(monkeypatch, tmp_path):
 def test_cards_that_share_a_picture_are_read_first(monkeypatch):
     read, clock = {}, [0.0]
 
-    def ends(img, corners):
+    def ends(img, corners, settled):
         clock[0] = 10.0
         return [["words"] for _ in corners]
     monkeypatch.setattr(recognize, "SHEET", 1)
@@ -232,6 +232,54 @@ def test_cards_that_share_a_picture_are_read_first(monkeypatch):
     assert read == {"a": ["words"], "alone": []}
 
 
+def test_long_lines_are_read_only_while_the_language_is_open(monkeypatch):
+    Line, read = recognize.reader.Line, []
+    w, tall = recognize.photo.WIDTH + recognize.GAP, None
+
+    def find(sheet):
+        H, W = sheet.shape[:2]
+        return [Line(None, (n * w + x * recognize.photo.WIDTH) / W, y, .06, width * recognize.photo.WIDTH / W, box=(n, name))
+                for n in (0, 1) for name, x, y, width in (("name", .3, .1, .3), ("number", .2, .9, .15), ("story", .7, .9, .5))]
+
+    def words(sheet, lines):
+        for x in lines:
+            if x.text is None:
+                x.text = x.box[1]
+                read.append(x.box)
+    monkeypatch.setattr(recognize.reader, "find", find)
+    monkeypatch.setattr(recognize.reader, "words", words)
+    img, h = np.zeros((recognize.photo.HEIGHT, 2 * recognize.photo.WIDTH, 3), np.uint8), recognize.photo.HEIGHT
+    at = [np.float32([[x, 0], [x + 734, 0], [x + 734, h], [x, h]]) for x in (0, 734)]
+    first, second = recognize._ends(img, at, lambda n, lines: n == 0)
+    assert [x.text for x in first] == ["name", "number"] and [x.text for x in second] == ["name", "number", "story"]
+    assert read[-1] == (1, "story") and len(read) == 5
+
+
+@pytest.mark.parametrize("lines, names, want", [
+    ([("Shaofouine", .06), ("Faiblesse", .87), ("Resistance", .87)], {"en": "mienshao", "fr": "shaofouine", "de": "wieshu"}, "fr"),
+    ([("Magmar", .06), ("BASIC", .04), ("resistanse", .87)], {"en": "magmar", "de": "magmar", "es": "magmar"}, "en"),
+    ([("Schwiche", .87), ("Die brennt und das Feuer", .9)], {"en": "a", "de": "b"}, "de"),
+    ([("Magmar", .06), ("020/103", .95)], {"en": "magmar", "de": "magmar"}, None)])
+def test_the_language_comes_from_every_hint_together(lines, names, want):
+    got = recognize._language([recognize.reader.Line(t, .3, y) for t, y in lines], names)
+    assert got[0] == want and (want or not got[1])
+
+
+def test_the_sign_of_a_set_is_not_part_of_the_number():
+    def pair(text):
+        return recognize._numbers([recognize.reader.Line(text, .2, .95)])[0]
+    assert pair("E108/131") == pair("108/131") and pair("TG12/TG30") != pair("12/30")
+
+
+def test_points_that_put_the_card_elsewhere_are_dropped():
+    """Ten points of a card twice its size agree on its middle; five of chance do not."""
+    r = np.random.default_rng(1)
+    on = np.column_stack([r.uniform(20, 220, 15), r.uniform(20, 320, 15), np.full(15, 4.0), np.full(15, 30.0)]).astype(np.float32)
+    seen = np.column_stack([on[:, 0] * 2 + 50, on[:, 1] * 2 + 80, np.full(15, 8.0), np.full(15, 30.0)]).astype(np.float32)
+    seen[10:, :2] += [[900, 0], [0, 900], [-900, 0], [0, -900], [900, 900]]
+    assert pictures._agree(seen, on, np.ones(15)).tolist() == [True] * 10 + [False] * 5
+
+
 def test_a_line_belongs_to_the_card_it_stands_on(monkeypatch):
     """Three cards on a sheet of two rows: a dark mark in each card's foot is given back in the card's own measure."""
     w, h = recognize.photo.WIDTH, recognize.photo.HEIGHT
@@ -242,7 +290,7 @@ def test_a_line_belongs_to_the_card_it_stands_on(monkeypatch):
     def marks(sheet, **_):
         n, _, _, mid = cv2.connectedComponentsWithStats((sheet[..., 0] < 60).astype(np.uint8))
         return [recognize.reader.Line("x", x / sheet.shape[1], y / sheet.shape[0]) for x, y in mid[1:]]
-    monkeypatch.setattr(recognize.reader, "lines", marks)
+    monkeypatch.setattr(recognize.reader, "find", marks)
     got = recognize._ends(img, corners)
     assert [len(x) for x in got] == [1, 1, 1]
     for n, (line,) in enumerate(got):

@@ -27,10 +27,13 @@ POINTS, ASKED = 300, 1200      # points kept per picture, and taken from a photo
 EDGE = 450                     # the photo's long edge while searched: small enough that blur is gone
 SOFT = 3                       # words tried per point of the photo
 NEAR = 22                      # of 64 signature bits that may differ
+LIKELY = 2000                  # cards whose points are asked whether they agree on one turn and size
 SHORT = 60                     # cards laid over the photo
 AGAIN = 7 * 24 * 3600          # a picture the source did not have is asked for again after this
 FETCH, BATCH = 4, 64           # requests at once, pictures per write
 GOOD = 60.0                    # a score from here on is that picture; chance stays under 40
+WEAK = 30.0                    # a card that cannot score this is not laid over the photo
+ASTRAY = 0.45                  # of a card's width: how far apart its points may put its middle
 ALONE = 0.2                    # a card that fills this share of the photo is taken for the only one
 SAME = 0.3                     # two hits that share this much of the smaller one lie on one card
 WINDOW = 1.7                   # a second look covers this many card heights, so a whole card is in one of them
@@ -431,36 +434,79 @@ def _vote(z: dict, k, d, area: int, first: int = SHORT) -> list[Hit]:
     import numpy as np
     if len(d) < 8:
         return []
-    asked, at, weight = [], [], []
-    for words in _assign(d, SOFT).T:
-        signs = _sign(d, words)
-        for i, (w, s) in enumerate(zip(words, signs)):
-            a, b = z["start"][w], z["start"][w + 1]
-            off = np.bitwise_count(z["sig"][a:b] ^ s)
-            m = np.nonzero(off <= NEAR)[0]
-            if len(m):
-                asked.append(np.full(len(m), i))
-                at.append(a + m)
-                weight.append(np.exp(-(off[m] / 14.0) ** 2) * z["rare"][w])
-    if not at:
+    words = _assign(d, SOFT)
+    asked, word = np.repeat(np.arange(len(d)), SOFT), words.ravel()
+    signs = np.stack([_sign(d, w) for w in words.T], 1).ravel()
+    # every filed point of each word, as one run of places
+    first_at = z["start"][word]
+    many = z["start"][word + 1] - first_at
+    of = np.repeat(np.arange(len(word)), many)
+    at = np.arange(len(of)) + np.repeat(first_at - np.cumsum(many) + many, many)
+    off = np.bitwise_count(z["sig"][at] ^ signs[of])
+    m = np.nonzero(off <= NEAR)[0]
+    if not len(m):
         return []
-    asked, at, weight = np.concatenate(asked), np.concatenate(at), np.concatenate(weight)
+    of, at = of[m], at[m]
+    asked, weight = asked[of], np.exp(-(off[m] / 14.0) ** 2) * z["rare"][word[of]]
     card, there = z["card"][at].astype(np.int64), z["at"][at].astype(np.float32)
     # points of one card agree on how much it is turned and how large it is
     turn = ((k[asked, 3] - there[:, 3]) % 360 / 30).astype(int) % 12
     size = np.clip(np.round(np.log2(k[asked, 2] / np.maximum(there[:, 2], 0.1))).astype(int) + 3, 0, 6)
-    v = np.bincount(card * 84 + turn * 7 + size, weight, len(z["ids"]) * 84).reshape(-1, 12, 7)
+    # that is asked only of the cards with the most points in common
+    some = np.argsort(-np.bincount(card, weight, len(z["ids"])))[:LIKELY]
+    place = np.full(len(z["ids"]), -1)
+    place[some] = np.arange(len(some))
+    m = np.nonzero(place[card] >= 0)[0]
+    asked, weight, card, there, turn, size = asked[m], weight[m], card[m], there[m], turn[m], size[m]
+    v = np.bincount(place[card] * 84 + turn * 7 + size, weight, len(some) * 84).reshape(-1, 12, 7)
     v += np.roll(v, 1, 1)
-    v = (v[:, :, :-1] + v[:, :, 1:]).max((1, 2))
-    hits = []
-    for n, c in enumerate(np.argsort(-v)[:SHORT]):
-        if n >= first and any(h.score >= CLEAR for h in hits):
-            break
-        m = card == c
+    v = (v[:, :, :-1] + v[:, :, 1:]).reshape(len(v), -1)
+    way, v = v.argmax(1), v.max(1)
+    hits, weak = [], []
+
+    def lay(c, m) -> None:
         got = _lay(there[m, :2], k[asked[m], :2], asked[m], weight[m], area)
         if got:
             hits.append(Hit(str(z["ids"][c]), *got))
+    for n, i in enumerate(np.argsort(-v)[:SHORT]):
+        if n >= first and any(h.score >= CLEAR for h in hits):
+            break
+        # only points near the turn and size most of them agree on: the rest are chance, and cost most of the fit's time
+        c = some[i]
+        m = np.nonzero(card == c)[0]
+        m = m[((turn[m] - way[i] // 6 + 2) % 12 <= 3) & (np.abs(size[m] - way[i] % 6 - 0.5) < 2)]
+        m = m[_agree(k[asked[m]], there[m], weight[m])]
+        most = _most(asked[m], weight[m])
+        if most >= GOOD:
+            lay(c, m)
+        elif most >= WEAK:
+            weak.append((c, m))
+    if first == SHORT or any(h.score >= GOOD for h in hits):      # in a piece, weak ones matter only beside a certain one
+        for c, m in weak:
+            lay(c, m)
     return sorted(hits, key=lambda h: -h.score)
+
+
+def _agree(seen, on, weight):
+    """Which points put the card's middle at the same place. One point, with its size and angle, says already where the
+    whole card lies; chance scatters that place over the photo."""
+    import numpy as np
+    if not len(on):
+        return np.zeros(0, bool)
+    grow = seen[:, 2] / np.maximum(on[:, 2], 0.1)
+    a = np.radians(seen[:, 3] - on[:, 3])
+    to = (np.float32([WIDTH / 2, HEIGHT / 2]) - on[:, :2]) * grow[:, None]
+    mid = seen[:, :2] + np.stack([to[:, 0] * np.cos(a) - to[:, 1] * np.sin(a), to[:, 0] * np.sin(a) + to[:, 1] * np.cos(a)], 1)
+    near = np.linalg.norm(mid[:, None] - mid[None], axis=2) < ASTRAY * WIDTH * np.sqrt(grow[:, None] * grow[None])
+    return near[(near @ weight).argmax()]
+
+
+def _most(asked, weight) -> float:
+    """The score if every point fitted."""
+    import numpy as np
+    best = np.zeros(ASKED + 1)
+    np.maximum.at(best, asked, weight)
+    return float(best.sum())
 
 
 def _lay(on, seen, asked, weight, area: int):
@@ -470,7 +516,7 @@ def _lay(on, seen, asked, weight, area: int):
     import numpy as np
     if len(on) < 6:
         return None
-    _, fit = cv2.estimateAffine2D(on, seen, method=cv2.RANSAC, ransacReprojThreshold=14, maxIters=800)
+    _, fit = cv2.estimateAffine2D(on, seen, method=cv2.RANSAC, ransacReprojThreshold=14, maxIters=300)
     if fit is None or fit.sum() < 6:
         return None
     plane, fit = cv2.findHomography(on, seen, cv2.RANSAC, 6, maxIters=1000)

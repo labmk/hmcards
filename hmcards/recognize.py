@@ -33,6 +33,8 @@ LOOK_WIDE = 48            # when no number was read, a common name alone has thi
 LOOK_FOR = 3.0            # seconds given to fetching their pictures
 SPREAD, READ = 5.0, 7.0   # seconds after which a photo of several cards is searched, and read, no further
 MIDDLE = 0.2, 0.78        # of a card whose picture is known, not read: attacks take most of the time and tell cards apart least
+SURE = 1.0                # so far ahead, a language needs no more words read
+LEAST, SHORT = 0.06, 0.3  # of a card's width: a line of its foot that says something, and is quick to read
 SHEET, GAP = 4, 40        # cards read at once, and the pixels between them
 NUMBER = re.compile(r"(?<![\d/])([A-Z]{0,3}\d{1,3}[a-z]?)\s*/\s*([A-Z]{0,3})(\d{2,3})(?!\d)")
 PROMO = re.compile(r"\b(SWSH|SM|XY|BW|HGSS|DP|SVP?|MEP)\s?-?(\d{2,3})\b")
@@ -40,13 +42,23 @@ LONE = re.compile(r"^\D{0,6}?(\d{3})\D{0,2}$")
 LANG_CODE = re.compile(r"\b(EN|DE|IT|FR|ES|PT)\b")
 # words every card of a language carries, as they read without accents
 SAYS = {
-    "en": ("weakness", "resistance", "retreat", "damage", "your", "opponent", "energy", "evolves", "discard"),
+    "en": ("weakness", "resistance", "retreat", "damage", "your", "opponent", "energy", "evolves", "discard", "stage"),
     "de": ("schwache", "resistenz", "ruckzug", "schaden", "deine", "gegner", "energie", "entwickelt", "karte"),
     "it": ("debolezza", "resistenza", "ritirata", "danni", "tuo", "avversario", "energia", "evolve", "carta"),
-    "fr": ("faiblesse", "retraite", "degats", "votre", "adversaire", "energie", "evolution", "carte", "illus"),
+    "fr": ("faiblesse", "retraite", "degats", "votre", "adversaire", "energie", "evolution", "carte", "resistance", "niveau"),
     "es": ("debilidad", "resistencia", "retirada", "dano", "rival", "energia", "evoluciona", "carta", "ilus"),
     "pt": ("fraqueza", "resistencia", "recuo", "dano", "oponente", "energia", "evolui", "carta", "baralho"),
 }
+# short words, which read well even where long ones do not, and what stands beside a card's name
+SMALL = {
+    "en": "the of to and is it from your this in you basic stage hp trainer item supporter stadium",
+    "de": "der die das und ein eine du wenn den von im auf dein basis phase kp trainer unterstutzer stadion",
+    "it": "il di un una che del della puoi tuo questo base fase ps pv allenatore aiuto stadio",
+    "fr": "le la les des et un une ce est sur de du votre base niveau pv dresseur objet stade",
+    "es": "el los de un una tu que en del este basico fase ps entrenador objeto estadio",
+    "pt": "o os de um uma seu que em do da este basico estagio ps treinador apoiador estadio",
+}
+SMALL = {k: frozenset(v.split()) for k, v in SMALL.items()}
 # the same common words of a card in simplified and in traditional characters
 SIMPLE, FULL = set("宝梦进伤击对战张阶这场选择将"), set("寶夢進傷擊對戰張階這場選擇將")
 STAGE = re.compile(r"^(basic|basis|base|basico|stage ?[12]|phase ?[12]|fase ?[12]|stufe ?[12]|niveau ?[12]|estagio ?[12]|trainer|"
@@ -70,20 +82,34 @@ def _all_names(conn: sqlite3.Connection) -> list[str]:
 
 def language(lines) -> str | None:
     """The language the card is printed in, by its script, then by the words every card carries."""
+    return _language(lines)[0]
+
+
+def _language(lines, names: dict | None = None) -> tuple[str | None, bool]:
+    """The language, and whether it is beyond doubt. `names`: what the card, known by its picture, is called in each
+    language. A title that is its name in some of them only speaks for those."""
     text = " ".join(x.text for x in lines)
     kana = sum(1 for ch in text if "぀" <= ch <= "ヿ")
     if kana > 8:
-        return "ja"
+        return "ja", True
     if sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff") > 20:      # Chinese: characters and no kana
-        return "zh-cn" if sum(ch in SIMPLE for ch in text) > sum(ch in FULL for ch in text) else "zh-tw"
+        return ("zh-cn" if sum(ch in SIMPLE for ch in text) > sum(ch in FULL for ch in text) else "zh-tw"), True
     words = unicodedata.normalize("NFD", text.lower())
-    words = "".join(ch for ch in words if not unicodedata.combining(ch))
-    score = {k: sum(words.count(w) for w in v) for k, v in SAYS.items()}
+    words = re.findall(r"[a-z]+", "".join(ch for ch in words if not unicodedata.combining(ch)))
+    long, held = [w for w in words if len(w) > 5], set(words)
+    score = {k: sum(any(w in x for x in words) or process.extractOne(w, long, scorer=fuzz.ratio, score_cutoff=82) is not None
+                    for w in v if len(w) > 3) + 0.5 * len(held & SMALL[k]) for k, v in SAYS.items()}
     for x in lines:                       # recent cards print the language beside the set's sign
         if x.y > 0.88 and (m := LANG_CODE.search(x.text)):
             score[m[1].lower()] += 3
+    near = {k: max((fuzz.ratio(t, n) for t in _titles(lines)), default=0) for k, n in (names or {}).items() if k in score}
+    top = max(near.values(), default=0)
+    if top >= 85:
+        for k, v in near.items():
+            score[k] += 2 * (v > top - 8)
     best = sorted(score, key=score.get, reverse=True)
-    return best[0] if score[best[0]] > score[best[1]] else None
+    lead = score[best[0]] - score[best[1]]
+    return (best[0] if lead > 0 else None), lead >= SURE
 
 
 def _numbers(lines, anywhere: bool = False) -> tuple[list[tuple[str, int]], list[str]]:
@@ -92,7 +118,8 @@ def _numbers(lines, anywhere: bool = False) -> tuple[list[tuple[str, int]], list
     for x in lines:
         if anywhere or x.y > 0.85 or x.y < 0.2:
             for m in NUMBER.finditer(x.text.replace("|", "/")):
-                pairs.append((catalogue.number(m[1]), int(m[3])))
+                # letters before the number only are the set's sign, read as one word with it: E108/131, but TG12/TG30
+                pairs.append((catalogue.number(m[1] if m[2] else m[1].lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ")), int(m[3])))
         if anywhere or x.y > 0.85:
             for m in PROMO.finditer(x.text):
                 lone += [catalogue.number(m[1] + m[2]), catalogue.number(m[2])]
@@ -115,11 +142,16 @@ def _titles(lines, anywhere: bool = False) -> list[str]:
     return list(dict.fromkeys(t for t in out if t))
 
 
-def _candidates(conn: sqlite3.Connection, lines, seen: tuple = (), anywhere: bool = False) -> list[dict]:
+def _printed(conn: sqlite3.Connection, id_: str, lines) -> tuple[str | None, bool]:
+    """`_language` of a card whose picture is known."""
+    return _language(lines, {k: r["norm"] for k, r in catalogue.of(conn, id_).items()})
+
+
+def _candidates(conn: sqlite3.Connection, lines, seen: tuple = (), anywhere: bool = False, lang: str | None = None) -> list[dict]:
     """Cards the words agree with, and those of `seen` (ids found by picture) whatever the words say.
     `anywhere`: the lines are of the whole photo, so where one stands says nothing."""
     pairs, lone = _numbers(lines, anywhere)
-    titles, lang = _titles(lines, anywhere), language(lines)
+    titles, lang = _titles(lines, anywhere), lang or language(lines)
     near: dict[str, float] = {}
     names = _all_names(conn)
     for t in titles:
@@ -237,14 +269,24 @@ def _each(conn: sqlite3.Connection, img, several: list, until: float) -> list[tu
     certain without their words. Past `until` the others go unread, and the person picks the language."""
     order, lines = sorted(several, key=lambda g: -(g[1].score / g[0].score if len(g) > 1 else 0)), []
     while len(lines) < len(order) and time.monotonic() < until:
-        lines += _ends(img, [g[0].corners for g in order[len(lines):len(lines) + SHEET]])
+        some = order[len(lines):len(lines) + SHEET]
+        lines += _ends(img, [g[0].corners for g in some], lambda n, x, some=some: _printed(conn, some[n][0].id, x)[1])
     out = {id(g): _seen(conn, img, g, x) for g, x in zip(order, lines + [[]] * len(order))}
     return [out[id(g)] for g in _in_rows(several)]
 
 
-def _ends(img, corners: list) -> list[list]:
+def _telling(lines) -> list:
+    """The lines worth reading first: the name, and the short ones of the foot (number, weakness, retreat). Most of the
+    reading time goes into the long ones, and they only add to what tells the language."""
+    head = [x for x in lines if x.y < MIDDLE[0] and x.x < 0.75]
+    tall = max((x.height for x in head), default=0)
+    return [x for x in head if x.height > 0.8 * tall] + [x for x in lines if x.y > MIDDLE[1] and LEAST < x.width < SHORT]
+
+
+def _ends(img, corners: list, settled=lambda n, lines: False) -> list[list]:
     """The lines of each card's head and foot: name, number, and enough of the rest to tell the language. All stand
-    on one sheet, two in a row, and are read at once, since finding the text costs about the same for one card as for all."""
+    on one sheet, two in a row, since finding the text costs about the same for one card as for all. Read are the
+    `_telling` lines, and the others of a card only when `settled(n, lines)` says those did not do."""
     import numpy as np
     a, b = (int(x * photo.HEIGHT) for x in MIDDLE)
     wide, tall = photo.WIDTH + GAP, a + GAP + photo.HEIGHT - b + GAP
@@ -254,14 +296,16 @@ def _ends(img, corners: list) -> list[list]:
         sheet[y:y + a, x:x + photo.WIDTH] = card[:a]
         sheet[y + a + GAP:y + tall - GAP, x:x + photo.WIDTH] = card[b:]
     out = [[] for _ in corners]
-    for line in reader.lines(sheet, as_is=len(corners) == 1):
+    for line in reader.find(sheet):
         x, y = line.x * sheet.shape[1], line.y * sheet.shape[0]
         n = int(y // tall) * 2 + int(x // wide)
         if n < len(out):
             at = y % tall
             out[n].append(reader.Line(line.text, x % wide / photo.WIDTH, (at if at < a + GAP / 2 else at - a - GAP + b) / photo.HEIGHT,
-                                      line.height * sheet.shape[0] / photo.HEIGHT))
-    return out
+                                      line.height * sheet.shape[0] / photo.HEIGHT, line.width * sheet.shape[1] / photo.WIDTH, line.box))
+    reader.words(sheet, [x for lines in out for x in _telling(lines)])
+    reader.words(sheet, [x for n, lines in enumerate(out) if not settled(n, [x for x in lines if x.text]) for x in lines])
+    return [[x for x in lines if x.text] for lines in out]
 
 
 def _in_rows(several: list) -> list:
@@ -280,8 +324,9 @@ def _seen(conn: sqlite3.Connection, img, hits, lines: list | None = None) -> tup
     """The picture is known. The words choose between cards that share it; `lines`: they were read already."""
     top = hits[0].score
     alike = {h.id: h.score for h in hits if h.score >= 0.15 * top}
-    lines = _ends(img, [hits[0].corners])[0] if lines is None else lines
-    found = _candidates(conn, lines, tuple(alike))
+    if lines is None:
+        lines = _ends(img, [hits[0].corners], lambda n, x: _printed(conn, hits[0].id, x)[1])[0]
+    found = _candidates(conn, lines, tuple(alike), lang=_printed(conn, hits[0].id, lines)[0])
     for c in found:
         c["alike"] = alike.get(c["id"], 0)
         c["total"] = c["score"] + 90 * c["alike"] / top
