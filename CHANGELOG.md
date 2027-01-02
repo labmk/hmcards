@@ -2,6 +2,12 @@
 
 One section per release, newest first.
 
+## Several cards, twice as fast (0.09.1)
+
+- A photo of several cards is answered about twice as fast.
+- The language is read on more cards: the card's name and short words count too.
+- Two cards with one picture are no longer mixed up when the number was not read.
+
 ## Every card of a photo in one list (0.09.0)
 
 - A photo of several cards lists each card with its name and value only.
